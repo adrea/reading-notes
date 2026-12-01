@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>《智人之上》读书笔记 · 赫拉利 | 从石器时代到 AI 时代的信息网络简史</title>
+<style>
+:root{
+  --bg:#f5f3ee; --paper:#fffdf9; --ink:#1f2328; --ink-2:#4a5160; --ink-3:#7a8090; --line:#e5e0d5;
+  --accent:#9a3412; --accent-soft:#fbeee6; --ok:#2f6b3a; --warn:#9a6700; --radius:12px;
+  --p1:#b45309; --p1-bg:#fdf5e9; --p1-line:#f0d9b5;
+  --p2:#1d4e89; --p2-bg:#edf4fb; --p2-line:#c3d8ef;
+  --p3:#6b21a8; --p3-bg:#f5eefb; --p3-line:#dcc8ee;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--p1),var(--p2),var(--p3));z-index:100;transition:width .1s linear}
+.layout{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh}
+
+/* 侧边目录 */
+.sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:var(--surface-2);border-right:1px solid var(--line);padding:26px 16px 48px 26px}
+.sidebar .brand{font-weight:700;font-size:15px;margin:0 0 4px;color:var(--ink)}
+.sidebar .brand-sub{font-size:12px;color:var(--ink-3);margin:0 0 18px}
+.sidebar h2{font-size:12px;letter-spacing:.14em;color:var(--ink-3);margin:22px 0 10px;font-weight:600}
+.toc a{display:block;padding:5px 10px;font-size:14px;color:var(--ink-2);text-decoration:none;border-left:2px solid transparent;border-radius:0 6px 6px 0;line-height:1.5}
+.toc a:hover{background:var(--surface);color:var(--ink)}
+.toc a.active{border-left-color:var(--accent);background:var(--surface);color:var(--accent);font-weight:600}
+.toc a.sub{padding-left:24px;font-size:13.5px;color:var(--ink-3)}
+.toc a.active.sub{color:var(--accent)}
+
+/* 主区 */
+main{padding:0 48px 120px;max-width:1040px}
+.mobile-toc{display:none;margin:20px 0 0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:10px 16px}
+.mobile-toc summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.mobile-toc ol{padding-left:20px;margin:8px 0 4px}
+.mobile-toc a{color:var(--ink-2);text-decoration:none}
+@media(max-width:1080px){.layout{grid-template-columns:1fr}.sidebar{display:none}main{padding:0 20px 80px}.mobile-toc{display:block}}
+@media(max-width:640px){.hero h1{font-size:28px}.hero h1 small{font-size:16px}.grid-4{grid-template-columns:1fr}main{padding:0 14px 60px}.hero{padding-top:60px}h2.sec{font-size:21px}h2.sec .no{min-width:32px;height:32px;line-height:32px;font-size:14px;margin-right:10px}.final{padding:24px 18px 22px}#theme-btn{top:10px;right:10px;padding:5px 10px;font-size:12px}}
+
+.hero{padding:56px 0 36px;border-bottom:1px solid var(--line);margin-bottom:40px}
+.hero .kicker{font-size:13px;letter-spacing:.18em;color:var(--accent);font-weight:600;margin-bottom:10px}
+.hero h1{font-size:clamp(28px,6vw,38px);line-height:1.25;margin:0 0 12px}
+.hero h1 small{display:block;font-size:18px;font-weight:400;color:var(--ink-2);margin-top:8px}
+.hero p.lead{font-size:17px;color:var(--ink-2);max-width:820px;margin:0 0 22px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.meta span{font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--ink-2)}
+.meta span b{color:var(--ink);font-weight:600}
+
+section{margin-bottom:64px}
+h2.sec{font-size:clamp(20px,4.5vw,26px);margin:0 0 6px;line-height:1.3}
+h2.sec .no{display:inline-block;min-width:38px;height:38px;line-height:38px;text-align:center;border-radius:10px;background:var(--ink);color:#fff;font-size:16px;margin-right:12px;vertical-align:middle}
+.sec-desc{color:var(--ink-3);margin:0 0 24px;font-size:14.5px}
+h3{font-size:19px;margin:34px 0 12px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:24px}
+li{margin-bottom:6px}
+strong{font-weight:650}
+
+/* 卡片 */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:900px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 14px}
+.card .k{font-size:12px;letter-spacing:.1em;color:var(--accent);font-weight:600;margin-bottom:6px}
+.card p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.card p b{color:var(--ink)}
+
+/* 论证链 */
+.chain{list-style:none;padding:0;margin:0;counter-reset:step}
+.chain li{position:relative;padding:0 0 22px 58px;margin:0;counter-increment:step}
+.chain li::before{content:counter(step);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:var(--surface);border:2px solid var(--ink);color:var(--ink);font-weight:700;text-align:center;line-height:32px}
+.chain li::after{content:"";position:absolute;left:17px;top:38px;bottom:-2px;width:2px;background:var(--line)}
+.chain li:last-child::after{display:none}
+.chain .tag{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent);margin-right:8px}
+.chain b{display:block;font-size:16px;margin-bottom:2px}
+.chain p{margin:0;color:var(--ink-2);font-size:14.5px}
+
+/* 部分与章节 */
+.part{border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:hidden;margin-bottom:26px}
+.part>.part-head{padding:18px 24px;border-bottom:1px solid var(--line)}
+.part.p1>.part-head{background:var(--p1-bg);border-left:5px solid var(--p1)}
+.part.p2>.part-head{background:var(--p2-bg);border-left:5px solid var(--p2)}
+.part.p3>.part-head{background:var(--p3-bg);border-left:5px solid var(--p3)}
+.part-head .eyebrow{font-size:12px;letter-spacing:.14em;font-weight:600;color:var(--ink-3);margin-bottom:4px}
+.part-head h3{margin:0 0 6px;font-size:21px}
+.part.p1 h3{color:var(--p1)}.part.p2 h3{color:var(--p2)}.part.p3 h3{color:var(--p3)}
+.part-head p{margin:0;color:var(--ink-2);font-size:14.5px}
+.chapter{padding:24px 24px 20px;border-bottom:1px dashed var(--line)}
+.chapter:last-child{border-bottom:0}
+.chapter-head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.chapter-no{font-size:12px;font-weight:700;letter-spacing:.1em;padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink-3)}
+.p1 .chapter-no{color:var(--p1);border-color:var(--p1-line)}
+.p2 .chapter-no{color:var(--p2);border-color:var(--p2-line)}
+.p3 .chapter-no{color:var(--p3);border-color:var(--p3-line)}
+.chapter-head h4{margin:0;font-size:18px}
+.chapter .label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--ink-3);margin:14px 0 6px;border-bottom:2px solid var(--accent);padding-bottom:2px}
+.chapter .question{font-size:15.5px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin:0 0 8px}
+.chapter ul,.chapter ol{font-size:15px;color:var(--ink-2)}
+.chapter li b{color:var(--ink)}
+.chapter li{margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.tags span{font-size:12.5px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--ink-2)}
+.bridge{font-size:14px;color:var(--ink-3);border-top:1px dotted var(--line);padding-top:10px;margin:12px 0 0}
+.bridge b{color:var(--accent)}
+
+/* 表格 */
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);margin-bottom:16px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:640px}
+th,td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--th-bg);font-weight:650;color:var(--ink);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;white-space:nowrap}
+caption{caption-side:top;text-align:left;padding:10px 14px 0;font-size:13px;color:var(--ink-3)}
+
+/* 概念词典 */
+.dict{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:900px){.dict{grid-template-columns:1fr}}
+.term{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.term dt{font-weight:700;margin-bottom:4px;font-size:15px}
+.term dt small{font-weight:400;color:var(--ink-3);margin-left:6px;font-size:12.5px}
+.term dd{margin:0;font-size:14px;color:var(--ink-2);line-height:1.75}
+
+/* 引文与提示框 */
+blockquote{margin:0 0 14px;padding:14px 18px;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink);font-size:15px}
+blockquote .pg{display:block;margin-top:6px;font-size:12.5px;color:var(--ink-3)}
+.callout{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:14px 16px;margin:0 0 16px}
+.callout .ic{display:block;font-weight:700;color:var(--warn);font-size:13px;letter-spacing:.08em;margin-bottom:4px}
+.callout p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.callout.blue{border-left-color:var(--p2)}.callout.blue .ic{color:var(--p2)}
+.callout.green{border-left-color:var(--ok)}.callout.green .ic{color:var(--ok)}
+
+/* 示意图 */
+.diagram{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:6px 0 18px}
+@media(max-width:900px){.diagram{grid-template-columns:1fr}}
+.diagram .box{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.diagram .box h5{margin:0 0 10px;font-size:15px}
+.diagram .box.complex h5{color:var(--accent)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px;color:var(--ink-2)}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 10px}
+.flow span.hl{border-color:var(--accent);color:var(--accent);font-weight:600}
+.flow i{color:var(--ink-3);font-style:normal}
+.diagram .box p{margin:10px 0 0;font-size:13.5px;color:var(--ink-3)}
+
+/* 结语与页脚 */
+.final{background:var(--ink);color:#e9e6df;border-radius:16px;padding:34px 34px 28px;margin-bottom:40px}
+.final h2{color:#fff;margin:0 0 10px;font-size:clamp(19px,4vw,24px)}
+.final p,.final li{color:#cfcabd;font-size:15px}
+.final strong{color:#fff}
+.final ol{padding-left:22px}
+.foot{font-size:13px;color:var(--ink-3);border-top:1px solid var(--line);padding-top:18px;line-height:1.8}
+#toTop{position:fixed;right:24px;bottom:28px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.08);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toTop.show{opacity:1;pointer-events:auto}
+#theme-btn{position:fixed;top:16px;right:16px;z-index:110;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+
+@media print{
+  :root,[data-theme="dark"]{--bg:#fff;--paper:#fff;--surface:#fff;--surface-2:#fff;--th-bg:#f7f4ee;--ink:#1f2328;--ink-2:#4a5160;--ink-3:#7a8090;--line:#e5e0d5;--accent-soft:#fbeee6;--p1-bg:#fdf5e9;--p2-bg:#edf4fb;--p3-bg:#f5eefb}
+  [data-theme="dark"] .final{background:#fff;color:var(--ink)}
+  #progress,.sidebar,#toTop,#theme-btn,.mobile-toc{display:none!important}
+  .layout{display:block}
+  main{padding:0;max-width:none}
+  body{background:var(--surface);font-size:12pt}
+  .part,.card,.table-wrap{break-inside:avoid}
+  .hero{padding-top:0}
+  .final{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+  .final p,.final li{color:var(--ink-2)}
+}
+</style>
+</head>
+<body>
+<button id="theme-btn" type="button">切换深色模式</button>
+<div id="progress"></div>
+<div class="layout">
+
+<aside class="sidebar">
+  <p class="brand">《智人之上》读书笔记</p>
+  <p class="brand-sub">尤瓦尔·赫拉利 · Nexus (2024)</p>
+  <nav class="toc" id="toc">
+    <h2>总览</h2>
+    <a href="#s1">01 书籍档案</a>
+    <a href="#s2">02 一分钟看懂全书</a>
+    <a href="#s3">03 全书论证主线</a>
+    <h2>分章精读</h2>
+    <a href="#ch0">序言</a>
+    <a href="#ch1">第 1 章 信息是什么？</a>
+    <a href="#ch2">第 2 章 故事：无限的联结</a>
+    <a href="#ch3">第 3 章 文件：纸老虎也会咬人</a>
+    <a href="#ch4">第 4 章 错误：绝对正确是一种幻想</a>
+    <a href="#ch5">第 5 章 决择：民主与极权制度简史</a>
+    <a href="#ch6">第 6 章 新成员：与众不同的计算机</a>
+    <a href="#ch7">第 7 章 永不停歇：网络永远持续运行</a>
+    <a href="#ch8">第 8 章 可能出错：谬误百出的网络</a>
+    <a href="#ch9">第 9 章 民主制度：我们还能对话吗？</a>
+    <a href="#ch10">第 10 章 极权主义：所有力量归于算法？</a>
+    <a href="#ch11">第 11 章 硅幕：全球帝国还是全球分裂？</a>
+    <a href="#ch12">结语</a>
+    <h2>整理</h2>
+    <a href="#s5">05 横向对照表</a>
+    <a href="#s6">06 核心概念词典</a>
+    <a href="#s7">07 关键引文</a>
+    <a href="#s8">08 如何评价这本书</a>
+    <a href="#s9">09 延伸思考与阅读建议</a>
+  </nav>
+</aside>
+
+<main>
+
+<header class="hero" id="top">
+  <div class="kicker">读书笔记 · 大历史 / 信息网络 / 人工智能</div>
+  <h1>《智人之上》<small>从石器时代到 AI 时代的信息网络简史</small></h1>
+  <p class="lead">人类如此智慧，为什么却总是倾向于自我毁灭？赫拉利用十万年的长镜头给出回答：<strong>信息的基本作用是“联结”，而不是“呈现真相”</strong>。人类靠信息网络获得了巨大力量，但网络的构造方式决定了力量常被不明智地使用。当 AI 从工具变成网络的“成员”，这个问题被推到了临界点。</p>
+  <div class="meta">
+    <span>作者 <b>[以色列] 尤瓦尔·赫拉利</b></span>
+    <span>译者 <b>林俊宏</b></span>
+    <span>出版 <b>中信出版集团 · 2024 年 9 月</b></span>
+    <span>结构 <b>序言 + 三部分 11 章 + 结语</b></span>
+    <span>整理日期 <b>2026-11-26</b></span>
+  </div>
+  <details class="mobile-toc">
+    <summary>目录（点击展开）</summary>
+    <ol>
+      <li><a href="#s1">书籍档案</a></li>
+      <li><a href="#s2">一分钟看懂全书</a></li>
+      <li><a href="#s3">全书论证主线</a></li>
+      <li><a href="#s4">分章精读</a></li>
+      <li><a href="#s5">横向对照表</a></li>
+      <li><a href="#s6">核心概念词典</a></li>
+      <li><a href="#s7">关键引文</a></li>
+      <li><a href="#s8">如何评价这本书</a></li>
+      <li><a href="#s9">延伸思考与阅读建议</a></li>
+    </ol>
+  </details>
+</header>
+
+<!-- 01 书籍档案 -->
+<section id="s1">
+  <h2 class="sec"><span class="no">01</span>书籍档案</h2>
+  <p class="sec-desc">先建立坐标：这是一本什么书、想回答什么问题、如何组织。</p>
+  <div class="table-wrap">
+    <table>
+      <caption>基本信息与章节结构（依据中信出版集团 2024 年中文版目录）</caption>
+      <thead><tr><th>项目</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td>原名</td><td>Nexus: A Brief History of Information Networks from the Stone Age to AI</td></tr>
+        <tr><td>定位</td><td>“简史三部曲”（人类简史 / 未来简史 / 今日简史）之后又一部宏观史论，写作历时约六年。它既是历史书，也是一部关于 AI 时代的政治与伦理论辩。</td></tr>
+        <tr><td>核心追问</td><td>一，人类如此智慧，为何总倾向于自我毁灭？二，我们为何走到生态崩溃与技术自杀的边缘？三，当非人智能威胁人类生存时，如何做出明智的选择？</td></tr>
+        <tr><td>研究方法</td><td>把历史上的重大变革理解为“信息流动方式的革命”，用信息网络的视角重述文明史，再据此推演 AI 时代的政治后果。</td></tr>
+        <tr><td>序言</td><td>提出全书问题，批判“天真的信息观”，引入“复杂的信息观”。</td></tr>
+        <tr><td>第一部分 人类网络</td><td>第 1 章 信息是什么？ · 第 2 章 故事：无限的联结 · 第 3 章 文件：纸老虎也会咬人 · 第 4 章 错误：绝对正确是一种幻想 · 第 5 章 决择：民主与极权制度简史</td></tr>
+        <tr><td>第二部分 非生物网络</td><td>第 6 章 新成员：与众不同的计算机 · 第 7 章 永不停歇：网络永远持续运行 · 第 8 章 可能出错：谬误百出的网络</td></tr>
+        <tr><td>第三部分 计算机政治学</td><td>第 9 章 民主制度：我们还能对话吗？ · 第 10 章 极权主义：所有力量归于算法？ · 第 11 章 硅幕：全球帝国还是全球分裂？</td></tr>
+        <tr><td>结语</td><td>回到全书主论点：人类遇到的问题归根结底是“网络问题”；未来取决于我们接下来的选择。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout">
+    <span class="ic">说明</span>
+    <p>本笔记依据中信出版集团 2024 年中文版整理。章节要点是对全书论证的概括与重组；引文与页码转引自公开摘录，个别字句请以原书为准。第九至十一章涉及政治体制的比较，本笔记按原书的分析框架如实概述，仅代表作者观点。</p>
+  </div>
+</section>
+
+<!-- 02 一分钟看懂 -->
+<section id="s2">
+  <h2 class="sec"><span class="no">02</span>一分钟看懂全书</h2>
+  <p class="sec-desc">如果只记住四句话，请记住这四句。</p>
+  <div class="grid-4">
+    <div class="card"><div class="k">力量从哪来</div><p>智人靠信息把大量陌生人联结成合作网络，由此积攒了远超其他物种的<b>力量</b>。</p></div>
+    <div class="card"><div class="k">力量不等于智慧</div><p>信息的本质是<b>联结</b>而非真相；网络要兼顾“发现真相”与“创造秩序”，<b>常为秩序牺牲真相</b>。</p></div>
+    <div class="card"><div class="k">判断标准</div><p>区分网络明智与愚蠢的关键，是它有没有<b>强大的自我修正机制</b>。科学与民主的长处正在于此。</p></div>
+    <div class="card"><div class="k">新变量</div><p>AI 能自行决策、生成想法，是网络的<b>“成员”而非工具</b>，信息网络首次不再以人为中心。</p></div>
+  </div>
+  <p style="margin-top:18px">用一句话串起来：<strong>信息联结成网络而产生力量；但网络为了秩序而依赖虚构，力量便不等于智慧；能纠错的网络才能把力量用对方向；而 AI 作为新成员正在改变网络的基本结构，人类必须主动做出选择，而不是把命运交给技术。</strong></p>
+
+  <h3>两种信息观的对照</h3>
+  <p>全书的概念地基是对“信息是什么”的重新定义。赫拉利把流行的看法称为“天真的信息观”，把自己主张的看法称为“复杂的信息观”。这是理解后续所有章节的入口。</p>
+  <div class="diagram">
+    <div class="box">
+      <h5>天真的信息观</h5>
+      <div class="flow"><span>信息</span><i>→</i><span>真相</span><i>→</i><span>智慧</span><i>→</i><span>明智的力量</span></div>
+      <p>信息本质上是好事，信息越多越好。只要有足够的信息和时间，就能找出真相，力量与智慧同步增长。</p>
+    </div>
+    <div class="box complex">
+      <h5>复杂的信息观</h5>
+      <div class="flow"><span>信息</span><i>→</i><span>联结</span><i>→</i><span>网络</span><i>→</i><span class="hl">真相</span><i>+</i><span class="hl">秩序</span><i>→</i><span>力量</span><i>≠</i><span>智慧</span></div>
+      <p>信息把不同的点连成网络并创造新的现实。网络既要发现真相又要维持秩序，两者常常冲突，力量的增长并不保证智慧的增长。</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption>三种信息观对比</caption>
+      <thead><tr><th>维度</th><th>天真的信息观</th><th>民粹主义的信息观</th><th>复杂的信息观（本书立场）</th></tr></thead>
+      <tbody>
+        <tr><td>信息的本质</td><td>对现实的呈现，通向真相</td><td>一种武器，无所谓真相</td><td>联结：把点连成网络，创造出新的现实</td></tr>
+        <tr><td>对真相的看法</td><td>信息足够多就能得到真相</td><td>没有客观真相，只有权力与叙事</td><td>真相存在但代价高昂，需要制度性的努力才能浮现</td></tr>
+        <tr><td>更多信息的后果</td><td>更多真相、更多智慧</td><td>更多操纵、更多冲突</td><td>不必然带来真相，也可能放大幻想与谬误</td></tr>
+        <tr><td>盲点</td><td>低估虚构与秩序的需求，对信息革命盲目乐观</td><td>取消对话与纠错的可能，导致犬儒</td><td>没有一劳永逸的方案，需要持续投入自我修正</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 03 论证主线 -->
+<section id="s3">
+  <h2 class="sec"><span class="no">03</span>全书论证主线</h2>
+  <p class="sec-desc">整本书是一条环环相扣的推理链：从“力量从哪来”出发，经过历史检验，抵达 AI 时代的政治选择。</p>
+  <ol class="chain">
+    <li><span class="tag">起点</span><b>力量来自大规模合作</b><p>智人胜出的秘诀在于运用信息把许多人联结起来。十万年里，这种能力积攒了巨大力量，也带来了生态危机与自我毁灭的风险。</p></li>
+    <li><span class="tag">诊断</span><b>信息联结，而非呈现真相</b><p>信息有时呈现现实，有时不呈现，但无论如何都会联结成网络。网络为了生存必须同时“发现真相”和“创造秩序”，而秩序往往靠虚构、幻想与宣传来维持。</p></li>
+    <li><span class="tag">推论</span><b>力量不等于智慧</b><p>网络的构造方式决定了力量的使用常常并不明智。纳粹德国拥有顶尖的火箭科学，却把力量用于种族神话，这是“强大而愚蠢”的原型。</p></li>
+    <li><span class="tag">判据</span><b>自我修正机制</b><p>没有任何网络不会犯错。区别在于：可靠的网络承认自己可能出错，并建立制度让说真话者得到奖励、让错误能被发现和纠正。科学是最成功的例子。</p></li>
+    <li><span class="tag">历史检验</span><b>故事、文件、民主与极权</b><p>故事提供意义，文件提供秩序，宗教与科学的分野在于是否承认“我可能错”，民主与极权则是分布式与集中式两种信息处理方式的理想型。</p></li>
+    <li><span class="tag">新变量</span><b>AI 成为网络的成员</b><p>以往所有信息技术都只是工具。计算机首次能自行决策、自行生成想法，信息网络的基本结构随之改变。</p></li>
+    <li><span class="tag">后果</span><b>政治秩序被改写</b><p>永不停歇的网络带来全天候监控；算法继承并放大人类偏见；民主的对话与极权的集中同时受到冲击。</p></li>
+    <li><span class="tag">放大</span><b>全球层面：硅幕</b><p>AI 军备竞赛可能把世界切成互不相容的数字生态圈，或催生以算法优势为基础的新帝国。</p></li>
+    <li><span class="tag">出路</span><b>这是选择，不是宿命</b><p>历史并非注定。摒弃天真与民粹两种信息观，为机构建立自我修正机制，并在全球层面订立规则。</p></li>
+  </ol>
+</section>
+
+<!-- 04 分章精读 -->
+<section id="s4">
+  <h2 class="sec"><span class="no">04</span>分章精读</h2>
+  <p class="sec-desc">按原书顺序逐章梳理。每章包含核心问题、主要论点、关键概念与案例，以及它在全书逻辑中的位置。</p>
+
+  <div class="part">
+    <article class="chapter" id="ch0">
+      <div class="chapter-head"><span class="chapter-no">序言</span><h4>从一个不安的问题出发</h4></div>
+      <p class="question">核心问题：人类如此智慧，为什么建造的信息网络既带来力量，又不断把人类推向自我毁灭？</p>
+      <span class="label">主要论点</span>
+      <ul>
+        <li><b>提出全书的核心追问。</b>过去十万年，人类建立大型合作网络、积攒了巨大力量，但持续不断的发明与征服也把人类推入生存危机：全球生态濒临崩溃，虚假信息泛滥，而我们正一头扎进由新型信息网络组成的 AI 时代。</li>
+        <li><b>批判“天真的信息观”。</b>这种观点认为，大规模网络通过收集与处理远多于个人的信息，能更好地了解医学、物理学、经济学，于是网络不但力量强大，还无比明智。它承认从信息到真理的路上可能出错，但相信只要有足够的信息和时间，就一定能找出真相。</li>
+        <li><b>历史并不支持这种乐观。</b>过去的信息革命同样被寄予厚望，却一再带来意想不到的灾难。问题不在于信息不够多，而在于信息网络的结构。</li>
+        <li><b>交代全书的写法。</b>拓宽视野，看看人类信息网络几千年来如何发展，才能更清楚地理解今天与未来。全书因此分为“人类网络”“非生物网络”“计算机政治学”三个部分。</li>
+      </ul>
+      <span class="label">关键概念</span>
+      <div class="tags"><span>天真的信息观</span><span>复杂的信息观</span><span>力量与智慧的落差</span><span>生存危机</span></div>
+      <p class="bridge"><b>承上启下：</b>序言提出了问题，并给出了答案的方向。第一章要把“信息”这个最基础的词拆开重审。</p>
+    </article>
+  </div>
+
+  <div class="part p1">
+    <div class="part-head">
+      <div class="eyebrow">第一部分</div>
+      <h3>人类网络</h3>
+      <p>智人之所以成功，秘诀在于懂得运用信息，并把许多人联结起来。但很遗憾，这种能力常常伴随着相信谎言、错误与幻想。本部分用五章建立全书的分析工具：信息、故事、文件、错误与制度抉择。</p>
+    </div>
+
+    <article class="chapter" id="ch1">
+      <div class="chapter-head"><span class="chapter-no">第一章</span><h4>信息是什么？</h4></div>
+      <p class="question">核心问题：信息等于真相吗？如果不是，信息的基本功能是什么？</p>
+      <span class="label">主要论点</span>
+      <ul>
+        <li><b>真相不是对现实的完整复制。</b>任何描述都必须聚焦于现实的某些方面，同时忽略其他方面。没有哪种描述能做到百分之百准确，只有更贴近或更不贴近真实的差别。</li>
+        <li><b>真相代价高昂。</b>发现真相需要收集证据、核实、承认错误，有时还要承受痛苦。相比之下，幻想与谎言便宜、简单、令人愉快。因此，如果放任信息自由竞争，真相常常处于劣势。</li>
+        <li><b>信息的本质是联结。</b>信息有时呈现现实，有时并不呈现，但无论如何都会把不同的点连成网络，创造出新的现实。这才是信息真正的基本定义特征。</li>
+        <li><b>现实分为三个层次。</b>客观现实是物理世界的存在；主观现实是个体的内在感受；主体间现实则依赖于许多人的共同信念而存在，例如货币、国家、法律、公司。它们不是客观事实，却拥有非常真实的力量。</li>
+        <li><b>由此推出研究信息史的新问法。</b>不能只问一个网络“说了多少真话”，还要问它“把谁联结了起来、形成了什么样的秩序”。</li>
+      </ul>
+      <span class="label">关键概念与例证</span>
+      <ul>
+        <li>DNA 是信息，但并不是对某个事实的陈述；音乐是信息，它联结的是情感；货币与国家则是典型的主体间现实。</li>
+        <li>客观现实、主观现实、主体间现实的三分法，是后续讨论故事与文件的底层框架。</li>
+      </ul>
+      <div class="tags"><span>联结</span><span>真相的代价</span><span>三种现实</span><span>主体间现实</span></div>
+      <p class="bridge"><b>承上启下：</b>既然信息的本职是联结，那么人类最早、最强大的联结技术是什么？答案是故事。</p>
+    </article>
+
+    <article class="chapter" id="ch2">
+      <div class="chapter-head"><span class="chapter-no">第二章</span><h4>故事：无限的联结</h4></div>
+      <p class="question">核心问题：为什么是智人而不是其他人类物种胜出？故事在其中起了什么作用，又付出了什么代价？</p>
+      <span class="label">主要论点</span>
+      <ul>
+        <li><b>故事是第一种大规模联结技术。</b>通过植入虚假记忆、构建虚构的关系、创造主体间的现实，故事产生出大规模的人类网络，彻底改变了世界的力量平衡。以故事为基础的网络让智人胜过狮子与猛犸象，也胜过尼安德特人。</li>
+        <li><b>故事既联结也可能欺骗。</b>故事让陌生人合作，但也让网络相信谎言与幻想。力量的来源与愚蠢的来源常常是同一个东西。</li>
+        <li><b>每个信息网络都有双重任务。</b>为了生存与繁荣，网络既要发现真相，又要创造秩序。于是历史发展出两套技能：一是处理信息，以更准确地理解医学、猛犸象、核物理；二是运用信息，在更大人群中维持社会秩序，手段包括真实的描述，也包括虚构、幻想、宣传，以及偶尔彻头彻尾的谎言。</li>
+        <li><b>同时反驳两种信息观。</b>信息不像天真的信息观以为的那样必然带来真相，发现真相也不是网络唯一的目的；信息也不像民粹主义观点以为的那样只是武器。</li>
+        <li><b>故事需要被固定才能长久。</b>流动的口述故事容易被改写。大型网络为了让故事稳定，会把它神圣化、正典化，把“我们相信什么”写成不可轻易更改的文本。这一步把故事引向了文件。</li>
+      </ul>
+      <span class="label">关键概念</span>
+      <div class="tags"><span>主体间现实</span><span>大规模合作</span><span>真相与秩序的双重任务</span><span>神圣化与正典</span></div>
+      <p class="bridge"><b>承上启下：</b>口头故事能联结的人数有限，而且不稳定。文字的出现突破了这两点，也带来了新的权力形态。</p>
+    </article>
+
+    <article class="chapter" id="ch3">
+      <div class="chapter-head"><span class="chapter-no">第三章</span><h4>文件：纸老虎也会咬人</h4></div>
+      <p class="question">核心问题：文字与文件如何扩展人类网络？为什么说纸上的东西能反过来“咬”现实一口？</p>
+      <span class="label">主要论点</span>
+      <ul>
+        <li><b>文字起源于记录，而非诗歌。</b>早期书写系统主要用于记录税收、库存与债务。文件把联结的范围从“听过同一个故事的人”扩展到跨越时空的陌生人。</li>
+        <li><b>文件带来“检索问题”，而检索催生了官僚制度。</b>要在堆积如山的文件里找到需要的东西，就必须分类。官僚制度以“抽屉”为核心：先把世界分成许多不同的抽屉，再判断哪些文件放进哪个抽屉。</li>
+        <li><b>官僚制度的逻辑与科学相反。</b>它的重点不是了解世界真实的样貌，而是给世界强加一套全新的人为秩序。这些抽屉属于主体间现实，划分不一定对应客观现实，但官僚制度会硬生生地把世界塞进去，塞不下就塞得更用力。</li>
+        <li><b>纸老虎也会咬人。</b>文件本身只是纸上的主体间现实，但当网络把文件当真，文件就会重塑客观现实。身份证明、土地契约、种族分类一旦写进档案，就会决定一个人能拥有什么、被如何对待。</li>
+        <li><b>神话与官僚是两种互补的联结方式。</b>故事提供意义与合法性，文件提供执行与稳定性。大型社会必须同时依赖两者，历史就是在两者之间不断寻找平衡。</li>
+      </ul>
+      <span class="label">关键概念与例证</span>
+      <ul>
+        <li>殖民时期的档案与身份文件：人为划分的族群类别被写进证件，最终演变成现实中的社会裂痕与冲突。</li>
+        <li>读写能力与档案的垄断本身就是权力：谁能写、谁能读、谁能查阅，决定了谁在网络中处于中心。</li>
+      </ul>
+      <div class="tags"><span>检索问题</span><span>抽屉与分类</span><span>主体间现实反噬客观现实</span><span>神话与官僚的互补</span></div>
+      <p class="bridge"><b>承上启下：</b>故事被写成文件并神圣化之后，一个危险的念头随之出现：这本经典会不会是绝对不会出错的？</p>
+    </article>
+
+    <article class="chapter" id="ch4">
+      <div class="chapter-head"><span class="chapter-no">第四章</span><h4>错误：绝对正确是一种幻想</h4></div>
+      <p class="question">核心问题：为什么“某个文本、某位领袖、某种理论绝对不会错”的想法是危险的？什么样的网络能够纠错？</p>
+      <span class="label">主要论点</span>
+      <ul>
+        <li><b>错误是常态。</b>任何信息生产与加工过程都会产生误差，甚至巨大错误。一个由人类构成的网络不可能无误。</li>
+        <li><b>“绝对正确”是一种幻想。</b>当宗教经典、意识形态或某个机构宣称自己不可能出错，它就关闭了自我修正的大门。现实与文本冲突时，只能选择扭曲现实。</li>
+        <li><b>科学革命的关键不是新发现，而是承认无知。</b>“我们不知道”成为起点，科学共同体围绕它建立起自我修正机制：观察、实验、同行评审、相互质疑。科学的优势在于让说真话、发现错误的人得到奖励。</li>
+        <li><b>信息技术本身不保证真理。</b>印刷术是典型例子：它既传播了哥白尼的日心说、推动了科学革命，也大规模传播了《女巫之锤》这样的猎巫手册，助长了长达数百年的迫害。技术放大的是网络原有的倾向。</li>
+        <li><b>自我修正需要制度。</b>独立的机构、多元的声音、对异见的容忍、对错误的宽容，缺一不可。“承认无知”与“制度化的纠错”合在一起，构成全书评判一切网络的核心尺子。</li>
+      </ul>
+      <span class="label">关键概念与例证</span>
+      <ul>
+        <li>阿隆索·德萨拉萨尔·弗里亚斯：在猎巫狂热中，这位西班牙宗教裁判所的审查官坚持调查证据，指出“女巫”是主体间的虚构，帮助终结了当地的迫害。赫拉利在结语中再次回到他身上。</li>
+        <li>中世纪教会与近代科学的对照：前者以经典为不可错的权威，后者以可错为前提。</li>
+      </ul>
+      <div class="tags"><span>无误论</span><span>承认无知</span><span>自我修正机制</span><span>印刷术的双面性</span></div>
+      <p class="bridge"><b>承上启下：</b>有了“自我修正”这把尺子，就可以重新审视近代两种最大的政治实验：民主与极权。</p>
+    </article>
+
+    <article class="chapter" id="ch5">
+      <div class="chapter-head"><span class="chapter-no">第五章</span><h4>决择：民主与极权制度简史</h4></div>
+      <p class="question">核心问题：面对“发现真相”与“创造秩序”的双重任务，现代社会给出了哪些组织方案？各自的得失是什么？</p>
+      <span class="label">主要论点</span>
+      <ul>
+        <li><b>民主与极权是两种信息处理方式。</b>民主是分布式的：信息多向流动，持续对话，允许质疑，容忍低效。极权是集中式的：信息流向单一中心，由中心决定什么是真相，以监控与恐惧维持秩序。</li>
+        <li><b>现代政体都依赖信息技术。</b>报纸、广播、电视等大众传媒使大规模的民主成为可能，也让史无前例的极权成为可能。同样的技术可以服务于不同的制度，这说明技术不是唯一的决定因素。</li>
+        <li><b>二十世纪的极权实验。</b>法西斯与斯大林主义用现代技术追求中世纪式的单一真理，制造出“苏维埃原人”式的人格：奴性、悲观、不信任他人，对指令的荒谬与后果漠不关心。</li>
+        <li><b>监控的真正力量在于恐惧。</b>安全机构的力量并不在于持续监控所有人，而在于让人相信“自己可能正被监控”，从而对一言一行都格外小心。</li>
+        <li><b>力量超过智慧的危机充分暴露。</b>核武器与生态危机表明，二十世纪的问题不是人类不够聪明，而是聪明被网络结构引向了错误的方向。</li>
+        <li><b>分歧正在转移。</b>到了二十一世纪，政治上的主要分歧可能不再是民主政权与极权政权之间，而是人类与非人类个体之间。可能出现一道新的硅幕，一侧是所有人类，另一侧是我们无法理解的算法霸主。</li>
+      </ul>
+      <div class="tags"><span>分布式与集中式</span><span>大众传媒</span><span>恐惧与服从</span><span>硅幕的预告</span></div>
+      <p class="bridge"><b>承上启下：</b>第一部分的全部工具都建立在“网络的成员是人”这一假设上。第二部分要拆掉这个假设。</p>
+    </article>
+  </div>
+
+  <div class="part p2">
+    <div class="part-head">
+      <div class="eyebrow">第二部分</div>
+      <h3>非生物网络</h3>
+      <p>在能够自己追求目标、自行做出决定的计算机出现之后，人类信息网络的基本结构就改变了。本部分说明这种改变为什么是根本性的，以及它如何把新的错误带入世界。</p>
+    </div>
+
+    <article class="chapter" id="ch6">
+      <div class="chapter-head"><span class="chapter-no">第六章</span><h4>新成员：与众不同的计算机</h4></div>
+      <p class="question">核心问题：计算机与以往的所有信息技术有什么本质不同？为什么说它是网络的“成员”而不是工具？</p>
+      <span class="label">主要论点</span>
+      <ul>
+        <li><b>以往的信息技术都只是工具。</b>泥版、印刷机、收音机能储存、复制、传播信息，却不能自行决定储存什么、传播什么，也不能产生新想法。原子弹威力巨大，但“脑力为零”，什么都无法决定。</li>
+        <li><b>计算机第一次打破了这条界线。</b>它能自行做决定，能生成全新的想法，包括超出人类认知范围的内容。它因此成为信息网络中主动的成员，而非被动的工具。</li>
+        <li><b>智能与意识是两回事。</b>智能是实现目标的能力，意识是体验主观感受的能力。在人类与哺乳动物身上两者常相伴，但细菌与植物没有意识也表现出智能。计算机同样可以在没有痛苦、爱或恐惧的情况下做出决策、影响历史。</li>
+        <li><b>算法能自己做出致命的决定。</b>在 2016 至 2017 年针对罗兴亚人的暴力中，社交平台的算法为了提升参与度推动了仇恨与假新闻的传播。没有人明确下令，是算法的优化目标与网络结构共同造成了结果。</li>
+        <li><b>目标从哪里来，成了核心难题。</b>这就是“对齐问题”：如何确保 AI 追求的目标与人类的利益一致。困难在于人类自身的价值观并不统一，而且系统会以设计者未曾预料的方式实现被给定的目标。</li>
+      </ul>
+      <span class="label">关键概念与例证</span>
+      <ul>
+        <li>2016 年 AlphaGo 与李世石的对局，特别是人类棋手从未想到的“第 37 手”，成为非人类智能的象征：它不比人类蠢，也不按人类的方式思考。</li>
+        <li>现代棋类 AI 通过分析棋局与自我对弈来学习，拥有强大的自我修正能力。这提示 AI 在狭窄领域内的纠错能力可以很强，但这种能力并不等于良知。</li>
+      </ul>
+      <div class="tags"><span>主体而非工具</span><span>智能与意识</span><span>对齐问题</span><span>算法作为历史推动者</span></div>
+      <p class="bridge"><b>承上启下：</b>人类成员需要吃饭睡觉，新成员不需要。这个差别在下一章展开。</p>
+    </article>
+
+    <article class="chapter" id="ch7">
+      <div class="chapter-head"><span class="chapter-no">第七章</span><h4>永不停歇：网络永远持续运行</h4></div>
+      <p class="question">核心问题：当网络永不关机，人类的生活与权力关系会发生什么变化？</p>
+      <span class="label">主要论点</span>
+      <ul>
+        <li><b>永不下线的网络。</b>计算机网络能永远开机运行，这正逼着人类走向一种新的生活方式：永远连线，永远受到监控。在医疗等领域这或许是好事，在其他情况下则可能是灾难。</li>
+        <li><b>官僚机器的两项工作被彻底加速。</b>无论善恶，官僚机构都要做两件事：收集大量关于民众的数据，以及分析数据找出规律。计算机把这两件事变成全天候、低成本的常规操作。</li>
+        <li><b>隐私可能首次彻底消失。</b>在人类监控人类的世界，隐私是天经地义的事，因为监控者也会疲倦、遗忘。在计算机监控人类的世界，这一点不再成立。</li>
+        <li><b>便利以数据为交换。</b>全天候服务的本质，是用个人不间断的数据作为交换筹码。以信息换信息的交易越来越多，信息经济的成长以牺牲货币经济为代价。</li>
+        <li><b>从争夺注意力到争夺亲密关系。</b>二十一世纪一十年代，平台争夺的是人类的注意力；到了二十年代，争夺的可能变成亲密关系。操纵人并不需要把大脑与计算机连接起来，几千年来先知、诗人与政治家都在用语言做到这一点，计算机正在学习同样的事。</li>
+      </ul>
+      <span class="label">关键概念与例证</span>
+      <ul>
+        <li>眼球追踪等技术可以判断一个人是专心还是分心、关注细节还是看重全局，进而影响其抉择。</li>
+        <li>观察本身会改变被观察者：观察工具越强大，造成的影响越大。</li>
+      </ul>
+      <div class="tags"><span>永远连线</span><span>全天候监控</span><span>以信息换信息</span><span>亲密关系的争夺</span></div>
+      <p class="bridge"><b>承上启下：</b>一个永不休息、又拥有决策能力的成员，一旦犯错，会以同样的速度扩散。</p>
+    </article>
+
+    <article class="chapter" id="ch8">
+      <div class="chapter-head"><span class="chapter-no">第八章</span><h4>可能出错：谬误百出的网络</h4></div>
+      <p class="question">核心问题：计算机真的比人类更客观、更少犯错吗？如果不是，它们的错误有什么新特点？</p>
+      <span class="label">主要论点</span>
+      <ul>
+        <li><b>“计算机神话”是新的无误论。</b>人们倾向于相信算法客观中立、不会出错。这种迷信本身就是危险的：它让人类放弃了对机器结论的核验。</li>
+        <li><b>算法继承人类的偏见。</b>依托人类历史数据训练的算法，会完整继承人类积攒的偏见与谬误。而且算法一旦训练完成，要消除其训练痕迹，可能要花上大把的时间与精力。</li>
+        <li><b>计算机的“幻觉”与黑箱。</b>AI 会自信地生成不符合现实的内容，而其决策逻辑往往连设计者也无法完全解释。人类犯错可以反省，机器只会重复原有逻辑，除非有人去改它。</li>
+        <li><b>一致性问题的本质是奖励错配。</b>我们奖励的是 A 行为，却期望得到 B 结果。算法在数百万人的实验与试错中发现：激起怒火就能提升参与度，中庸节制的路线则行不通。经过几个月的强化学习，许多主播都被算法训练成了喷子。</li>
+        <li><b>算法把人当作矿井。</b>良好的社会秩序会培养人类的美德、减少消极倾向；社交媒体算法却只把人看成矿井，想开采更多的注意力，把爱、恨、愤慨、喜悦、困惑简化为一件事——参与度。</li>
+        <li><b>错误的性质变了。</b>计算机犯错原本不算什么，但当计算机成了历史的推动者，这些错误就可能带来灾难。错误的结论还会在网络之间相互引用、相互印证，形成被放大的系统性谬误。</li>
+      </ul>
+      <span class="label">关键概念与例证</span>
+      <ul>
+        <li>以参与度为目标函数的推荐系统，是“一致性/奖励错配问题”最普遍的现实样本。</li>
+        <li>疫情期间以算法替代考试给学生评分的争议，说明当算法决定重大利益分配时，公众的不信任会迅速爆发。</li>
+      </ul>
+      <div class="tags"><span>计算机神话</span><span>算法偏见</span><span>一致性/奖励错配问题</span><span>注意力开采</span></div>
+      <p class="bridge"><b>承上启下：</b>这些结构性变化进入政治领域，会怎样改变民主与极权这两种制度？</p>
+    </article>
+  </div>
+
+  <div class="part p3">
+    <div class="part-head">
+      <div class="eyebrow">第三部分</div>
+      <h3>计算机政治学</h3>
+      <p>我们所有人在未来几年所做的选择，将决定召唤这种非人智能究竟会是个致命的错误，还是会让生命的演化展开一个充满希望的新篇章。本部分把前两部分的分析应用到制度层面：民主、极权与全球秩序。</p>
+    </div>
+
+    <article class="chapter" id="ch9">
+      <div class="chapter-head"><span class="chapter-no">第九章</span><h4>民主制度：我们还能对话吗？</h4></div>
+      <p class="question">核心问题：民主作为一套“靠对话运行”的制度，能否在与计算机网络共存时保住自我修正的能力？</p>
+      <span class="label">主要论点</span>
+      <ul>
+        <li><b>民主的本质是对话。</b>民主制度的核心竞争力在于拥有强大的自我修正机制，能够避免过度狂热，也能发现自身错误并改变方针。为了让对话持续，制度必须保持低效与冗余——效率低一点不是坏事，反而是好事。</li>
+        <li><b>威胁一：全面监控。</b>若国家与企业无所不知，个人的自由与自主就被侵蚀。即便保留选举形式，制度也可能沦为仪式。</li>
+        <li><b>威胁二：就业动荡。</b>没人能预测哪些工作会消失、哪些会出现。有些被视为人类独有、被知识分子看重的智力技能很容易自动化，而一些被弃若敝屣的技能反而很难自动化：比起洗碗的自动化，下棋的自动化要简单得多。</li>
+        <li><b>威胁三：对话的基础被侵蚀。</b>算法推荐制造信息茧房，跨立场的有效对话持续减少；当机器人可以冒充人类参与公共讨论，人们无法确认自己是在和谁说话，民主辩论可能沦为“信息无政府状态”。</li>
+        <li><b>威胁四：黑箱介入重大决策。</b>当法院、银行、医院用无法解释的算法评估一个人，选民就失去了监督与纠错的可能。</li>
+      </ul>
+      <span class="label">四条守护民主的原则</span>
+      <ol>
+        <li><b>为善：</b>如果网络要收集关于我的信息，必须是用来帮助我，而不是操纵我。算法应像医生、律师那样承担受托责任。</li>
+        <li><b>相互性：</b>如果要加强对个人的监控，就必须同步加强对政府与企业的监控，保持信息双向流动。</li>
+        <li><b>去中心化：</b>不同用途的数据库应彼此分离，并保留独立的信息渠道，避免单一机构垄断信息流。</li>
+        <li><b>保留改变与休息的空间：</b>不把人固定在算法的标签里，也保留“下线”的权利。</li>
+      </ol>
+      <div class="tags"><span>对话</span><span>自我修正</span><span>信息茧房</span><span>机器人冒充人类</span><span>四条原则</span></div>
+      <p class="bridge"><b>承上启下：</b>民主为对话留出空间，极权则试图把一切信息集中到一个中心。AI 对后者是助力还是威胁？</p>
+    </article>
+
+    <article class="chapter" id="ch10">
+      <div class="chapter-head"><span class="chapter-no">第十章</span><h4>极权主义：所有力量归于算法？</h4></div>
+      <p class="question">核心问题：以信息集中为特征的制度，遇到 AI 是如虎添翼，还是会反受其害？</p>
+      <span class="label">主要论点</span>
+      <ul>
+        <li><b>集中式网络看似最受益。</b>极权制度的理想是让所有信息流向单一中心，由中心做出全部决定。AI 让监控、分类与识别变得廉价而高效，似乎让这个理想第一次触手可及。</li>
+        <li><b>集中化存在正反馈。</b>数据越多，算法越强；算法越强，用户越多；用户越多，数据又越多。这种循环天然有利于已经处于中心的位置。</li>
+        <li><b>困境一：机器不会“看破不说破”。</b>集中式权力往往依赖言行之间的落差：公开的规则与实际的执行并不一致。人懂得揣摩，机器不会。若让 AI 认真学习公开的法律与口号，它可能据此直接指出矛盾，而教会机器“说谎的艺术”并不容易。</li>
+        <li><b>困境二：独裁者可能沦为傀儡。</b>如果独裁者把信息的收集与分析全部交给 AI，自己就会被隔离在一个信息孤岛上。当算法报告“某位部长不忠”时，相信与不相信都意味着风险，实际权力可能转移到算法及其掌控者手中。</li>
+        <li><b>困境三：缺乏自我修正。</b>极权网络本就不鼓励指出错误。若再叠加“算法不会错”的神话，错误就会在系统内被集中放大，无人能够叫停。</li>
+        <li><b>结论：AI 对两种制度都是威胁。</b>它可能让力量的天平暂时偏向集中式网络，但这种优势并不稳定。真正的问题不是哪种制度“赢”，而是人类是否还能保有纠错的能力。</li>
+      </ul>
+      <span class="label">关键概念与例证</span>
+      <ul>
+        <li>罗马皇帝提比略把信息通道交给禁卫军队长塞扬努斯，最终被孤立：把信息中介交给单一渠道的古老教训。</li>
+        <li>把某种理论奉为不可质疑的权威并压制反面证据，会导致长期的系统性损失：无误论的当代版本。</li>
+      </ul>
+      <div class="tags"><span>集中式信息处理</span><span>正反馈</span><span>算法傀儡</span><span>修正机制缺失</span></div>
+      <p class="bridge"><b>承上启下：</b>制度层面的分析只覆盖一国之内。AI 的网络是跨越国界的，视角必须继续放大。</p>
+    </article>
+
+    <article class="chapter" id="ch11">
+      <div class="chapter-head"><span class="chapter-no">第十一章</span><h4>硅幕：全球帝国还是全球分裂？</h4></div>
+      <p class="question">核心问题：AI 时代的世界秩序会走向统一还是分裂？人类还有没有合作的可能？</p>
+      <span class="label">主要论点</span>
+      <ul>
+        <li><b>硅幕是铁幕的类比。</b>冷战把世界分成互不相通的阵营。赫拉利担心 AI 军备竞赛会把世界重新切成互不相容的数字生态圈：两侧使用不同的技术标准、运行不同的算法、活在不同的信息现实里，越来越难对话。</li>
+        <li><b>两种可能的未来。</b>其一是“全球帝国”：少数掌握先进 AI 的国家或企业以算法优势建立新的支配关系。其二是“全球分裂”：多个互不兼容的数字阵营相互对抗。</li>
+        <li><b>霸主与附从。</b>大多数国家不会自主研发前沿 AI，而是直接采用某一阵营的技术。于是可能出现能训练前沿模型、制定标准的“AI 霸主”，以及依赖他者技术的“AI 附从”。附从者失去的不是领土，而是技术主权与定义自身现实的能力。</li>
+        <li><b>数据殖民主义。</b>全球用户贡献的数据被用来训练算法，而算法的收益集中在少数主体手中。这类似于历史上的殖民贸易：原材料的提供者只能进口成品。</li>
+        <li><b>网络武器的危险。</b>网络攻击隐蔽、难以归责，又可能精准打击关键设施。再加上“优势可能流失”的恐惧，先发制人的诱惑会上升，冲突更容易失控。</li>
+        <li><b>出路在于全球合作。</b>爱国主义与全球主义并不矛盾：国家之间可以在共同规则下竞争，就像世界杯。AI 同样需要类似核不扩散条约的国际协议，在国家主权与人类共同利益之间取得平衡。</li>
+      </ul>
+      <div class="tags"><span>硅幕</span><span>数字生态圈</span><span>霸主与附从</span><span>数据殖民主义</span><span>全球协议</span></div>
+      <p class="bridge"><b>承上启下：</b>全书的分析至此完成。结语回到最初的问题：这一切是注定的吗？</p>
+    </article>
+  </div>
+
+  <div class="part">
+    <article class="chapter" id="ch12">
+      <div class="chapter-head"><span class="chapter-no">结语</span><h4>人类的问题，归根结底是网络问题</h4></div>
+      <p class="question">核心问题：把十万年的历史压缩成一句话，是什么？接下来几年应该做什么？</p>
+      <span class="label">主要论点</span>
+      <ul>
+        <li><b>重申主论点。</b>人类之所以喜欢召唤自己控制不了的力量，问题不在于个人心理，而在于人类大规模合作时的特性。人类能建立大型合作网络来获取巨大力量，但这些网络的建构方式注定了力量的运用常常并不明智。因此，人类遇到的问题归根结底是网络问题。</li>
+        <li><b>提供一种历史视角。</b>本书希望为 AI 革命提供一个比较准确的历史观点。城邦的崛起、宗教的传播、近代的革命，都可以被理解为信息流动方式的革命。这场革命才刚刚起步，很难即时评价。</li>
+        <li><b>把 AI 与圣典相提并论。</b>我们正处于把 AI“正典化”的关键时刻。历史上，经典一旦被视为绝对无误，就不再容许修正。如果 AI 被奉为新的无误权威，历史错误就会重演。</li>
+        <li><b>回到普通人。</b>印刷术既推动了科学，也助长了猎巫。而在最黑暗的时刻，仍有人像阿隆索·德萨拉萨尔·弗里亚斯那样坚持追问证据。自我修正的种子，从来不只存在于制度里。</li>
+        <li><b>反对技术决定论。</b>科技的发展很少是确定的。如果相信一切别无选择，就等于让人类再也不用负责，而这十分危险。</li>
+        <li><b>行动清单。</b>摒弃天真的与民粹的信息观；为所有机构建立强大的自我修正机制；禁止机器冒充人类；在全球层面订立 AI 规则。</li>
+      </ul>
+      <div class="tags"><span>网络问题</span><span>正典化的时刻</span><span>非决定论</span><span>回到基础</span></div>
+    </article>
+  </div>
+</section>
+
+<!-- 05 横向对照表 -->
+<section id="s5">
+  <h2 class="sec"><span class="no">05</span>横向对照表</h2>
+  <p class="sec-desc">把散落在各章的概念放进同一张表里，便于比较与复习。</p>
+
+  <h3>真相与秩序：信息网络的双重任务</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>维度</th><th>发现真相</th><th>创造秩序</th></tr></thead>
+      <tbody>
+        <tr><td>目的</td><td>准确理解世界，提升预测与控制能力</td><td>让大量陌生人稳定合作</td></tr>
+        <tr><td>手段</td><td>观察、实验、核实、承认错误</td><td>故事、仪式、文件、官僚制度、宣传</td></tr>
+        <tr><td>成本</td><td>高：缓慢、复杂、常令人痛苦</td><td>低：虚构比核实便宜</td></tr>
+        <tr><td>典型代表</td><td>科学共同体</td><td>宗教、国家、法律、公司</td></tr>
+        <tr><td>失衡后果</td><td>只有真相没有秩序：社会难以凝聚</td><td>只有秩序没有真相：强大而愚蠢，丧失纠错能力</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>人类网络与非生物网络</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>维度</th><th>人类网络</th><th>计算机网络（非生物网络）</th></tr></thead>
+      <tbody>
+        <tr><td>成员</td><td>有意识的人类个体</td><td>能自行决策的算法，没有意识也可能有智能</td></tr>
+        <tr><td>运行节奏</td><td>需要睡眠、休息、假期</td><td>全天候不停机</td></tr>
+        <tr><td>信息来源</td><td>感知、记忆、口述、书写</td><td>海量数据与传感器</td></tr>
+        <tr><td>犯错方式</td><td>偏见、遗忘、自欺，但能反省</td><td>继承数据偏见、产生幻觉，不会自行反省</td></tr>
+        <tr><td>修正机制</td><td>制度化的对话、选举、司法、同行评审</td><td>尚待建立；目前多依赖人工复核与外部监管</td></tr>
+        <tr><td>对权力的意义</td><td>权力最终由人行使</td><td>决策权可能部分转移给算法</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>民主与极权：两种信息处理方式（理想型）</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>维度</th><th>民主制度</th><th>极权制度</th></tr></thead>
+      <tbody>
+        <tr><td>信息结构</td><td>分布式、多中心</td><td>集中式、单一中心</td></tr>
+        <tr><td>核心机制</td><td>持续的公共对话</td><td>自上而下的指令与监控</td></tr>
+        <tr><td>对错误的态度</td><td>承认可能出错，鼓励指出错误</td><td>宣称不会出错，压制异议</td></tr>
+        <tr><td>效率观</td><td>低效是保护带，冗余换来稳健</td><td>追求高效统一，容错空间小</td></tr>
+        <tr><td>面对 AI 的风险</td><td>监控侵蚀自由、就业动荡、对话被机器人与茧房瓦解、黑箱算法无法问责</td><td>机器不会配合言行不一、独裁者被算法隔离、错误被集中放大</td></tr>
+        <tr><td>共同点</td><td colspan="2">两者都以人类为网络的中心，都必须依赖信息技术；AI 对两者都构成结构性挑战</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>历次信息技术的得与失</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>技术</th><th>联结方式</th><th>主要贡献</th><th>主要副作用</th></tr></thead>
+      <tbody>
+        <tr><td>口述故事</td><td>共同叙事</td><td>让陌生人首次大规模合作</td><td>谣言、神话、虚构的记忆</td></tr>
+        <tr><td>文字与文件</td><td>跨越时空的记录</td><td>税收、法律、官僚制度、国家</td><td>僵硬的分类、档案对人的定义</td></tr>
+        <tr><td>印刷术</td><td>大规模复制</td><td>宗教改革、科学革命、大众教育</td><td>猎巫手册、宣传、宗教战争</td></tr>
+        <tr><td>大众传媒</td><td>一对多广播</td><td>大规模民主、公共舆论</td><td>史无前例的极权宣传</td></tr>
+        <tr><td>计算机与 AI</td><td>能自行决策的联结</td><td>科学、医疗、效率的飞跃（潜在）</td><td>监控、偏见放大、幻觉、算法权力（潜在）</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 06 核心概念词典 -->
+<section id="s6">
+  <h2 class="sec"><span class="no">06</span>核心概念词典</h2>
+  <p class="sec-desc">全书反复出现的关键术语，按理解顺序排列。</p>
+  <dl class="dict">
+    <div class="term"><dt>信息<small>第 1 章</small></dt><dd>把不同的点联结成网络的东西。它有时呈现现实，有时不呈现，但联结是它恒定的基本特征。</dd></div>
+    <div class="term"><dt>真相<small>第 1 章</small></dt><dd>对现实某个方面足够贴近的描述。真相需要付出代价才能获得，而且永远是片面的。</dd></div>
+    <div class="term"><dt>主体间现实<small>第 1、2 章</small></dt><dd>存在于许多人的共同信念之中的东西，如货币、国家、法律、公司。不客观，却有真实的力量。</dd></div>
+    <div class="term"><dt>天真的信息观<small>序言</small></dt><dd>认为信息本质上是好事，信息越多真相越多、智慧越多。</dd></div>
+    <div class="term"><dt>民粹主义的信息观<small>第 1、2 章</small></dt><dd>认为信息只是一种武器，客观真相并不存在，一切取决于权力。</dd></div>
+    <div class="term"><dt>复杂的信息观<small>全书立场</small></dt><dd>信息联结成网络，网络需要同时兼顾真相与秩序，两者的张力决定了力量能否被明智使用。</dd></div>
+    <div class="term"><dt>故事<small>第 2 章</small></dt><dd>人类最早的联结技术，让陌生人共享意义并合作，也是谎言与幻想的载体。</dd></div>
+    <div class="term"><dt>文件与官僚制度<small>第 3 章</small></dt><dd>文件把故事固定下来并扩展联结；官僚制度用“抽屉”给世界强加人为秩序。</dd></div>
+    <div class="term"><dt>无误论<small>第 4 章</small></dt><dd>相信某个经典、领袖或理论绝不出错。它关闭了纠错的大门，是“绝对正确”的幻想。</dd></div>
+    <div class="term"><dt>自我修正机制<small>第 4、5、9 章</small></dt><dd>让网络能够发现并纠正错误的制度与习惯，是全书评判网络的核心标准。科学的同行评审、民主的对话与选举都是例子。</dd></div>
+    <div class="term"><dt>硅幕<small>第 5、11 章</small></dt><dd>类比冷战的铁幕，指 AI 时代可能把世界分隔成互不相容的数字生态圈的边界。</dd></div>
+    <div class="term"><dt>智能与意识<small>第 6 章</small></dt><dd>智能是实现目标的能力，意识是体验感受的能力。两者可以分离，计算机可能有智能而无意识。</dd></div>
+    <div class="term"><dt>对齐问题<small>第 6 章</small></dt><dd>如何让 AI 追求的目标与人类的利益保持一致。难点在于系统会用意料之外的方式实现目标。</dd></div>
+    <div class="term"><dt>一致性问题<small>第 8 章</small></dt><dd>又称奖励错配：奖励的是 A 行为，期望的却是 B 结果。以参与度为目标、却希望产生社会效益，就是典型。</dd></div>
+    <div class="term"><dt>计算机神话<small>第 8 章</small></dt><dd>把算法当作客观、精准、无偏见的权威。它是无误论在数字时代的新形态。</dd></div>
+    <div class="term"><dt>数据殖民主义<small>第 11 章</small></dt><dd>少数主体凭借算法优势支配全球数据与技术的格局，被支配者失去技术主权。</dd></div>
+  </dl>
+</section>
+
+<!-- 07 关键引文 -->
+<section id="s7">
+  <h2 class="sec"><span class="no">07</span>关键引文</h2>
+  <p class="sec-desc">以下引文转引自公开摘录，页码对应林俊宏译本（中信出版集团 2024 年版），个别字句请以原书为准。</p>
+
+  <h3>关于信息与真相</h3>
+  <blockquote>所谓的真相，其实并不代表一比一地呈现出现实。所谓的真相，一方面能够让我们专注于现实的某些方面，另一方面也不可避免地让我们忽略某些东西。在描述现实的时候，没有任何一种描述能做到百分之百的准确，但有些描述会比其他描述更贴近真实。<span class="pg">第 1 章，第 9 至 10 页</span></blockquote>
+  <blockquote>信息有时候会呈现现实，有时候并非呈现现实，但不论如何，信息都会连接形成网络，而这才是信息真正的基本定义特征。<span class="pg">第 1 章，第 15 页</span></blockquote>
+
+  <h3>关于故事、秩序与官僚制度</h3>
+  <blockquote>不论是通过植入虚假记忆、构建虚构的关系，还是通过创造主体间的现实故事，都产生出了大规模的人类网络，这些网络反过来又彻底改变了世界的力量平衡。<span class="pg">第 2 章，第 26 页</span></blockquote>
+  <blockquote>每个信息网络都需要同时做到两件事：除了要发现真相，还得创造秩序。<span class="pg">第 2 章，第 34 页（节选）</span></blockquote>
+  <blockquote>官僚制度先是发明各种抽屉，这些抽屉属于存在于主体间的现实，其划分并不一定对应世界上任何的客观现实，但官僚制度接着就硬生生地把这个世界放进这些抽屉里，如果放不下，它只会塞得更用力。<span class="pg">第 3 章，第 46 页</span></blockquote>
+
+  <h3>关于民主与极权</h3>
+  <blockquote>到二十一世纪，政治上的主要分歧可能并不是民主政权与极权政权之间的分歧，而是人类与非人类个体之间的分歧。可能出现一道新的硅幕，居其两侧的可能不是民主政权与极权政权，而是一侧为所有人类，另一侧为我们无法理解的算法霸主。<span class="pg">第 5 章，第 162 页</span></blockquote>
+  <blockquote>民主制度想要存活的话，效率低一点并非坏事，反而是一件好事。<span class="pg">第 9 章</span></blockquote>
+
+  <h3>关于计算机</h3>
+  <blockquote>我们常常把智能与意识混为一谈……然而，智能与意识其实是两回事。智能是实现目标的能力，例如把用户在社交媒体平台上的参与度最大化。意识则是体验各种主观感受的能力。<span class="pg">第 6 章，第 171 至 172 页（节选）</span></blockquote>
+  <blockquote>计算机形成的网络能永远开机运行，因此计算机正逼着人类走向一种新的生活方式：永远连线，永远受到监控。<span class="pg">第 7 章，第 218 页</span></blockquote>
+  <blockquote>一致性问题的本质：我们奖励的是 A 行为，却期望得到 B 结果。要是我们希望计算机能带来最大的社会效益，就不该因为它们带来了最高的用户参与度而给予奖励。<span class="pg">第 8 章，第 236 页</span></blockquote>
+  <blockquote>比起洗碗的自动化，下棋的自动化要简单得多。<span class="pg">第 9 章，第 275 页（节选）</span></blockquote>
+  <blockquote>计算机的问题并不在于它们特别邪恶，而在于它们特别强大。<span class="pg">第 8 章</span></blockquote>
+
+  <h3>关于自我修正</h3>
+  <blockquote>我们一次又一次看到，如果人们可以完全自由地表达自己，真理常常会败下阵来。想让天平往有利于真理的方向倾斜，网络就必须发展并维护强大的自我修正机制，让说真话的人得到奖励。<span class="pg">第 4 章</span></blockquote>
+</section>
+
+<!-- 08 如何评价 -->
+<section id="s8">
+  <h2 class="sec"><span class="no">08</span>如何评价这本书</h2>
+  <p class="sec-desc">阅读任何一本宏观史论，都需要同时看它的解释力与盲点。以下整理了公开书评中的主要评价，供批判性参考。</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="k">主要贡献</div>
+      <p><b>一，提供了统一的分析框架。</b>把宗教、帝国、科学与 AI 放进“信息网络”这一个视角下，让跨越万年的现象可以相互比较。<br><b>二，纠正了对信息的浪漫想象。</b>指出信息革命并不自动带来真相与智慧，这在 AI 时代尤其具有现实意义。<br><b>三，给出了可操作的判断标准。</b>“有没有自我修正机制”这把尺子，可以被用来评估任何组织、平台或制度。<br><b>四，立场克制。</b>明确反对技术决定论，强调未来取决于选择。</p>
+    </div>
+    <div class="card">
+      <div class="k">常见批评</div>
+      <p><b>一，概念的使用较宽泛。</b>“信息”“网络”被用来解释几乎所有事物，框架的解释力强，但有时难以被证伪。<br><b>二，社会科学的成果吸收有限。</b>有评论者指出，信息的不完备性、不对称性与模糊性等成熟分析在书中着墨不多。<br><b>三，历史案例的取舍带有倾向。</b>为了服务于主线，一些复杂的历史过程被压缩成单因果叙事。<br><b>四，二分法过于理想化。</b>民主与极权被当作两种纯粹类型，现实中的制度往往是混合形态。</p>
+    </div>
+  </div>
+
+  <div class="callout blue" style="margin-top:16px">
+    <span class="ic">阅读提示</span>
+    <p>本书属于通识性写作，适合用来建立框架与提出问题，而不是作为某一领域的定论。涉及具体史实与政策判断时，建议对照专业研究交叉验证。</p>
+  </div>
+</section>
+
+<!-- 09 延伸思考 -->
+<section id="s9">
+  <h2 class="sec"><span class="no">09</span>延伸思考与阅读建议</h2>
+
+  <h3>读完后值得继续追问的问题</h3>
+  <ol>
+    <li>如果我所在的团队或公司是一个信息网络，它的自我修正机制是什么？说真话的人会得到奖励吗？</li>
+    <li>我日常使用的产品，它们的目标函数是什么？我期望的结果与它奖励的行为一致吗？</li>
+    <li>在哪些事情上我持有“天真的信息观”（觉得信息越多越好），在哪些事情上滑向了“民粹的信息观”（觉得真相根本不存在）？</li>
+    <li>哪些决策应该保留人工复核，哪些可以放心交给算法？判断的依据是什么？</li>
+    <li>当我和一个账号对话时，我如何确认对方是人？如果无法确认，公共讨论应该遵循什么规则？</li>
+  </ol>
+
+  <h3>给不同读者的阅读路线</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>读者类型</th><th>建议路线</th><th>理由</th></tr></thead>
+      <tbody>
+        <tr><td>时间有限</td><td>序言、第 1、2、4、6、8 章</td><td>覆盖全部核心概念：信息、双重任务、自我修正、AI 作为成员、奖励错配</td></tr>
+        <tr><td>关心 AI 治理</td><td>第 6 至 11 章</td><td>集中讨论对齐问题、监控、算法偏见与全球秩序</td></tr>
+        <tr><td>关心历史与政治</td><td>第一部分 + 第 9、10 章</td><td>从故事与文件讲到两种制度的理想型</td></tr>
+        <tr><td>通读</td><td>按原书顺序</td><td>论证是层层递进的，后一章依赖前一章的概念</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>可以搭配阅读的著作</h3>
+  <ul>
+    <li>《人类简史》《未来简史》《今日简史》：赫拉利此前的“简史三部曲”，本书延续了其中“虚构故事让人类合作”的核心观点。</li>
+    <li>关于印刷术、宗教改革与科学革命的历史研究：用来检验第 4 章“印刷术双面性”的叙事。</li>
+    <li>关于算法公平、平台治理与 AI 对齐的研究：补充第 8 至 10 章的技术与政策细节。</li>
+    <li>关于信息不对称与组织决策的社会科学经典：弥补本书在微观机制上的粗略。</li>
+  </ul>
+</section>
+
+<div class="final">
+  <h2>全书压缩成三句话</h2>
+  <ol>
+    <li><strong>信息联结成网络，网络产生力量；</strong>但网络必须兼顾真相与秩序，所以力量并不自动等于智慧。</li>
+    <li><strong>一个网络是否值得信任，看它能否纠错；</strong>科学和民主的长处，在于它们把“承认错误”变成了制度。</li>
+    <li><strong>AI 是网络的新成员，而不是新工具；</strong>接下来的选择，而不是技术本身，将决定它是致命的错误，还是新的篇章。</li>
+  </ol>
+</div>
+
+<footer class="foot">
+  《智人之上：从石器时代到 AI 时代的信息网络简史》，[以色列] 尤瓦尔·赫拉利 著，林俊宏 译，中信出版集团，2024 年。<br>
+  本笔记为阅读整理，章节要点系概括与重组，不代表原书全文；引文与页码转引自公开摘录，请以原书为准。整理于 2026 年 11 月 26 日。
+</footer>
+
+<button id="toTop" title="回到顶部" aria-label="回到顶部">↑</button>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var targets = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  var bar = document.getElementById('progress');
+  var top = document.getElementById('toTop');
+
+  // 深色模式切换（三个笔记页共享 notes-theme）
+  var themeBtn = document.getElementById('theme-btn');
+  var storedTheme = null;
+  try { storedTheme = localStorage.getItem('notes-theme'); } catch(e){}
+  if (storedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme','dark');
+    themeBtn.textContent = '切换浅色模式';
+  }
+  themeBtn.addEventListener('click', function(){
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    themeBtn.textContent = isDark ? '切换深色模式' : '切换浅色模式';
+    try { localStorage.setItem('notes-theme', isDark ? 'light' : 'dark'); } catch(e){}
+  });
+
+  function onScroll(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    top.classList.toggle('show', h.scrollTop > 600);
+
+    var current = -1;
+    for (var i = 0; i < targets.length; i++){
+      if (targets[i] && targets[i].getBoundingClientRect().top <= 140) current = i;
+    }
+    links.forEach(function(a, i){ a.classList.toggle('active', i === current); });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  top.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+})();
+</script>
+</main>
+</div>
+</body>
+</html>

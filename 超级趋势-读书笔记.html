@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>深度读书笔记：《超级趋势：机器工作，人类生活》— 拉斯·特维德</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f8;
+      --text: #1c2434;
+      --text-muted: #5b677d;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-2: #7c3aed;
+      --accent-3: #0d9488;
+      --accent-4: #d97706;
+      --accent-5: #dc2626;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      --font-serif: "Songti SC", "Noto Serif SC", Georgia, serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273549;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.12);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.78;
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* 顶部阅读进度条 */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    /* 顶部工具栏 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    [data-theme="dark"] .topbar {
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .topbar-brand {
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+    }
+
+    .topbar-brand span.badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* 页面主体布局 */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: clamp(20px, 3.5vw, 32px) clamp(14px, 3vw, 24px) 80px;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    /* 左侧目录 */
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+    }
+
+    .sidebar h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .toc-list {
+      list-style: none;
+    }
+
+    .toc-list li {
+      margin-bottom: 6px;
+    }
+
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .toc-list a:hover,
+    .toc-list a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .toc-sub {
+      padding-left: 14px;
+      margin-top: 4px;
+      border-left: 2px solid var(--border);
+    }
+
+    .toc-sub a {
+      font-size: 0.82rem;
+      padding: 4px 8px;
+    }
+
+    /* 主内容区 */
+    main {
+      min-width: 0;
+    }
+
+    /* Hero 书籍头图卡 */
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #312e81 55%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: clamp(24px, 4vw, 38px) clamp(20px, 4vw, 36px);
+      margin-bottom: 32px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "2050";
+      position: absolute;
+      right: 24px;
+      bottom: -20px;
+      font-size: 7.5rem;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+      letter-spacing: -0.04em;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.5rem, 5vw, 2.1rem);
+      line-height: 1.25;
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+
+    .hero .subtitle-en {
+      font-size: 0.98rem;
+      opacity: 0.85;
+      font-style: italic;
+      margin-bottom: 20px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.88rem;
+    }
+
+    .meta-item strong {
+      display: block;
+      font-size: 0.75rem;
+      opacity: 0.72;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    /* 关键数据指标栏 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-num {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .kpi-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* 通用内容区块 */
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(20px, 3vw, 32px);
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    section.card h2 {
+      font-size: 1.45rem;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--surface-alt);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    section.card h3 {
+      font-size: 1.12rem;
+      margin: 22px 0 10px;
+      color: var(--text);
+    }
+
+    p {
+      margin-bottom: 14px;
+    }
+
+    blockquote {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 16px 20px;
+      border-radius: 0 10px 10px 0;
+      margin: 18px 0;
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      color: var(--text);
+    }
+
+    blockquote footer {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* 五环逻辑架构图 */
+    .logic-flow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin: 24px 0 18px;
+    }
+
+    .logic-node {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px 14px;
+      position: relative;
+    }
+
+    .logic-node.n2 { border-top-color: var(--accent-2); }
+    .logic-node.n3 { border-top-color: var(--accent-3); }
+    .logic-node.n4 { border-top-color: var(--accent-4); }
+    .logic-node.n5 { border-top-color: var(--accent-5); }
+
+    .logic-step {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .logic-title {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+
+    .logic-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 0;
+    }
+
+    .logic-chain-summary {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-size: 0.92rem;
+      border: 1px dashed var(--border);
+    }
+
+    /* 篇章与章节折叠卡片 */
+    .part-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .part-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+    }
+
+    .pill-2 { background: var(--accent-2); }
+    .pill-3 { background: var(--accent-3); }
+    .pill-4 { background: var(--accent-4); }
+    .pill-5 { background: var(--accent-5); }
+
+    .part-summary {
+      background: var(--surface-alt);
+      padding: 16px 18px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-size: 0.94rem;
+    }
+
+    details.chapter {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: var(--surface);
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    details.chapter[open] {
+      border-color: var(--accent);
+    }
+
+    details.chapter summary {
+      list-style: none;
+      padding: 13px 18px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.96rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+
+    details.chapter summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.chapter summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-left: 12px;
+    }
+
+    details.chapter[open] summary::after {
+      content: "−";
+      color: var(--accent);
+    }
+
+    .chapter-num {
+      display: inline-block;
+      min-width: 34px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-right: 10px;
+      text-align: center;
+    }
+
+    .chapter-body {
+      padding: 0 18px 16px 62px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .chapter-body ul {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+
+    .chapter-body li {
+      margin-bottom: 6px;
+    }
+
+    .chapter-body strong {
+      color: var(--text);
+    }
+
+    /* 表格样式 */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    tr:hover td {
+      background: var(--accent-soft);
+    }
+
+    /* 行动指南三栏 */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .action-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .action-box h4 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
+
+    .action-box ul {
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .action-box li {
+      margin-bottom: 8px;
+    }
+
+    .action-box strong {
+      color: var(--text);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 32px;
+    }
+
+    /* 响应式 */
+    @media (max-width: 1024px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        max-height: none;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .logic-flow {
+        grid-template-columns: 1fr;
+      }
+      .action-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 14px;
+      }
+      .topbar-brand {
+        font-size: 0.85rem;
+        flex-wrap: wrap;
+      }
+      .btn {
+        padding: 5px 10px;
+        font-size: 0.78rem;
+      }
+      .layout {
+        padding: 20px 14px 60px;
+        gap: 24px;
+      }
+      .hero {
+        padding: 26px 20px;
+      }
+      .hero h1 {
+        font-size: 1.5rem;
+      }
+      .hero .subtitle-en {
+        font-size: 0.88rem;
+      }
+      .hero::after {
+        font-size: 4.5rem;
+      }
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
+      section.card {
+        padding: 20px 16px;
+      }
+      details.chapter summary {
+        font-size: 0.92rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span>《超级趋势：机器工作，人类生活》深度读书笔记</span>
+      <span class="badge">2050 趋势全景</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" id="toggle-all-btn" type="button">展开全部章节</button>
+      <button class="btn" id="theme-btn" type="button">切换深色模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- 左侧导航栏 -->
+    <aside class="sidebar" aria-label="读书笔记目录">
+      <h3>笔记导航</h3>
+      <ul class="toc-list">
+        <li><a href="#overview">一、核心主旨与成书背景</a></li>
+        <li><a href="#logic">二、全书底层逻辑与五环架构</a></li>
+        <li>
+          <a href="#chapters">三、分篇详尽精读（36章全览）</a>
+          <ul class="toc-list toc-sub">
+            <li><a href="#intro">引言：精灵借身</a></li>
+            <li><a href="#part1">思考篇（01–06）</a></li>
+            <li><a href="#part2">增长篇（07–17）</a></li>
+            <li><a href="#part3">生活篇（18–23）</a></li>
+            <li><a href="#part4">工作篇（24–31）</a></li>
+            <li><a href="#part5">投资篇（32–36）</a></li>
+            <li><a href="#epilogue">后记：道法自然</a></li>
+          </ul>
+        </li>
+        <li><a href="#glossary">四、核心概念与模型词典</a></li>
+        <li><a href="#actions">五、行动启示与批判性思考</a></li>
+      </ul>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main>
+      <!-- 书籍 Hero 卡 -->
+      <div class="hero">
+        <span class="hero-tag">未来学 · 宏观经济 · 人工智能 · 长期投资</span>
+        <h1>《超级趋势：机器工作，人类生活》</h1>
+        <div class="subtitle-en">2050: When Machines Do the Work and Humans Do the Living</div>
+        <p style="max-width: 720px; opacity: 0.94; font-size: 0.96rem; margin-bottom: 0;">
+          跳出短期科技泡沫与职业焦虑，站在历次工业革命与大周期的坐标系中，推演从当下到 2050 年——人工智能如何从“效率工具”相变为“底层基础设施”，推动人类社会迈向机器承担劳作、人类专注生活的超级丰裕时代。
+        </p>
+        <div class="meta-grid">
+          <div class="meta-item"><strong>作者</strong>[丹] 拉斯·特维德（Lars Tvede）</div>
+          <div class="meta-item"><strong>译者</strong>苏京春（财政科学研究院研究员）</div>
+          <div class="meta-item"><strong>出版信息</strong>中信出版集团 · 2026年6月（402页）</div>
+          <div class="meta-item"><strong>作者代表作</strong>《逃不开的经济周期》《金融心理学》</div>
+        </div>
+      </div>
+
+      <!-- 关键量化判断 -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-num">85%</div>
+          <div class="kpi-label">未来25年机器预计承担的全球体力劳动比例</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">99%+</div>
+          <div class="kpi-label">未来25年机器预计承担的全球脑力劳动比例</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">5 篇 36 章</div>
+          <div class="kpi-label">思考 → 增长 → 生活 → 工作 → 投资全景框架</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">相变跃迁</div>
+          <div class="kpi-label">AI 从单一工具升级为电力级的通用基础设施</div>
+        </div>
+      </div>
+
+      <!-- 一、核心主旨 -->
+      <section class="card" id="overview">
+        <h2>一、核心主旨与成书背景</h2>
+        <p>
+          拉斯·特维德并非纯粹的科幻作家，而是兼具金融交易员、宏观经济周期研究者、连续创业者（创办 13 家企业，包括专注 AI 趋势追踪的机构 Supertrends）多重身份的实战派。他撰写《超级趋势》的核心出发点非常务实：<strong>未来最大的风险，不是变化本身，而是用过去线性时代的旧经验去理解正在发生的指数级新世界。</strong>
+        </p>
+        <blockquote>
+          “不要把技术进步看作孤立的奇迹，要专注于寻找那些隐藏的指数曲线。”
+          <footer>—— 拉斯·特维德，《超级趋势：机器工作，人类生活》核心方法论</footer>
+        </blockquote>
+        <p>
+          全书试图回答三个紧迫的时代之问：
+        </p>
+        <ul style="padding-left: 20px; margin-bottom: 12px;">
+          <li><strong>技术与经济层面</strong>：当算力持续扩张、智能成本断崖式下跌，AI 与机器人将如何对冲全球老龄化危机，并推动经济从“稀缺范式”跃迁至“超级丰裕范式”？</li>
+          <li><strong>社会与个体层面</strong>：凯恩斯早在 1930 年就预言后代每周只需工作 15 小时，为何至今仍未兑现？而在机器接管绝大多数体力与脑力劳动后，人类应当如何重新定义教育、职业与“有价值的生活”？</li>
+          <li><strong>商业与投资层面</strong>：在充满泡沫与震荡的转型期，哪些是具备长期复利的“结构性主线”，个人与企业又该如何重新定位自身？</li>
+        </ul>
+      </section>
+
+      <!-- 二、全书底层逻辑 -->
+      <section class="card" id="logic">
+        <h2>二、全书底层逻辑与五环推演架构</h2>
+        <p>
+          虽然全书跨越了人工智能、人口学、能源、生命科学、组织行为学、货币理论与金融投资等庞杂领域，但它的内部逻辑高度统一——<strong>一条由“底层技术成本崩溃”触发、逐层传导至“宏观经济—个体生活—社会组织—财富配置”的五环因果链</strong>：
+        </p>
+
+        <div class="logic-flow">
+          <div class="logic-node n1">
+            <div class="logic-step">Stage 01 · 动力源</div>
+            <div class="logic-title">思考篇 THINKING</div>
+            <p class="logic-desc">算力与算法迎来“寒武纪大爆发”，AI 从静态文本预测跃迁为具身行动与自主创造的超智能，思维总量指数级倍增。</p>
+          </div>
+          <div class="logic-node n2">
+            <div class="logic-step">Stage 02 · 宏观面</div>
+            <div class="logic-title">增长篇 GROWING</div>
+            <p class="logic-desc">“超级劳工”对冲婴儿荒与老龄化；穿越 J 形曲线与佩雷斯时滞，能源与基建投资潮爆发，社会分化并迈向超级丰裕。</p>
+          </div>
+          <div class="logic-node n3">
+            <div class="logic-step">Stage 03 · 存在感</div>
+            <div class="logic-title">生活篇 LIVING</div>
+            <p class="logic-desc">生存不再绑定固定工位，催生超流动与高龄慢生活；精细化身心进化与人机情感连接重塑日常，技术持续剔除苦难。</p>
+          </div>
+          <div class="logic-node n4">
+            <div class="logic-step">Stage 04 · 生产侧</div>
+            <div class="logic-title">工作篇 WORKING</div>
+            <p class="logic-desc">低门槛创业兴起，教育进入魔法学习层；企业重构为元组织与意图经济，配套演化出新的财富分配格局与智能货币。</p>
+          </div>
+          <div class="logic-node n5">
+            <div class="logic-step">Stage 05 · 落脚点</div>
+            <div class="logic-title">投资篇 INVESTING</div>
+            <p class="logic-desc">顺应指数时代的非线性与赢家通吃格局，捕捉情感稀缺溢价，借助人机交易新逻辑与算法炼金术穿越周期。</p>
+          </div>
+        </div>
+
+        <div class="logic-chain-summary">
+          <strong>底层逻辑一句话串讲：</strong><br />
+          【智能与能源成本指数级下降】 → 触发【AI 基础设施相变】 → 用【廉价机器劳工 + 生命延寿】破解【人口老龄化停滞】 → 经历【佩雷斯时滞与基建大投资】后释放【超级丰裕】 → 倒逼【工作、教育、组织、货币与分配制度全面重构】 → 最终将人类的核心价值推向机器难以替代的【创造力、判断力、情感体验与资本配置】。
+        </div>
+      </section>
+
+      <!-- 三、分篇详尽精读 -->
+      <section class="card" id="chapters">
+        <h2>三、分篇详尽读书笔记（引言 + 五大篇 36 章 + 后记）</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          提示：点击任意章节标题可展开或收起要点；也可点击页面右上角“展开全部章节”一次性通读。
+        </p>
+
+        <!-- 引言 -->
+        <h3 id="intro">引言：精灵请求借你身体一用</h3>
+        <details class="chapter" open>
+          <summary><span><span class="chapter-num">引言</span>精灵请求借你身体一用</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>核心隐喻</strong>：早期 AI 如同被关在屏幕和云端神灯里的“精灵”，拥有广博知识却缺乏物理载体。如今随着多模态感知、传感器、脑机接口与人形机器人的突破，“精灵”开始请求借用物理躯体，走入现实世界与人类并肩行动。</li>
+              <li><strong>时代定调</strong>：人类不再只是制造“替代肌肉的机械”，而是首次制造出能够接管认知、决策与物理操作的通用智能体，文明正站在一场类似水结冰或沸腾的“相变”临界点上。</li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- 第一篇：思考篇 -->
+        <div class="part-header" id="part1" style="margin-top: 28px;">
+          <h3 style="margin: 0;">第一篇：思考篇（THINKING）</h3>
+          <span class="part-pill">第 01–06 章 · 技术奇点与认知爆炸</span>
+        </div>
+        <div class="part-summary">
+          <strong>本篇核心逻辑：</strong>破除人类“线性外推”的认知盲区，还原人工智能如何通过算力、数据与架构演进，从被动应答的“辅助工具”升级为主动推理、连接物理世界并产生原创突破的“超智能”。
+        </div>
+
+        <details class="chapter" open>
+          <summary><span><span class="chapter-num">01</span>永远不要说“绝对不会”</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>线性思维陷阱</strong>：人类大脑在演化中习惯了线性变化，因此在技术发展的早期往往高估短期进展，却严重低估 10–25 年的指数级复利。</li>
+              <li><strong>历史镜鉴</strong>：历史上无数权威专家曾断言“重于空气的飞行器不可能出现”“个人不需要电脑”“机器不可能赢围棋”，结果屡屡被指数曲线击穿。面对 AI 能力边界，保持开放与敬畏是第一前提。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">02</span>人工智能的“寒武纪大爆发”</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>物种大分化</strong>：如同 5 亿年前生命形态突然井喷，AI 正在通用大模型之外分化出多模态、具身智能、科研专用模型、边缘轻量化模型等丰富“物种”。</li>
+              <li><strong>底层推手</strong>：算法架构革新、专用芯片算力飙升与开源生态的协同，使智能开发的边际成本持续坍塌，引爆跨行业应用浪潮。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">03</span>思维总量指数级倍增</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>认知供给革命</strong>：过去地球上的“有效思维总量”受限于人类大脑数量、清醒时间与沟通带宽；AI 的加入打破了生物学上限。</li>
+              <li><strong>全天候并发思考</strong>：数十亿个永不疲倦的数字智能体并行推理、验证假设与交换知识，使人类文明解决复杂科学、工程与商业问题的速度发生数量级跃迁。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">04</span>从辅助工具到超智能</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>能力跃迁阶梯</strong>：AI 演进路径清晰——从单一任务的窄域工具（Copilot）→ 具备跨步规划与工具调用能力的自主智能体（Agent）→ 在绝大多数认知维度超越顶尖人类专家的通用与超级智能。</li>
+              <li><strong>基础设施化</strong>：如同电力不再被视为某种特殊电器，未来 AI 将隐身于一切系统底层，成为默认调用的公共认知底座。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">05</span>当词元从“死”变“活”</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>静态预测到动态推理</strong>：早期生成式模型输出的词元（Token）偏向“死的”概率拼接；随着测试时计算（深度推理）、长记忆、环境反馈与自我纠错机制成熟，词元开始承载逻辑链条、因果模拟与真实行动指令。</li>
+              <li><strong>闭环演化</strong>：当模型能够直接操作软件、控制实验设备并在现实世界中获得反馈，智能便真正“活”了起来。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">06</span>不止拼贴，更是创造</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>回应“随机鹦鹉”质疑</strong>：人类自身的创造力本质上也是跨领域的重组、抽象与类比。AI 通过跨越海量学科的知识关联，已经在蛋白质折叠、新材料发现、芯片布线与数学猜想等领域展现出超越人类直觉的原创能力。</li>
+              <li><strong>发现加速器</strong>：科学研发正从依赖人类试错的“手工作坊”，升级为 AI 驱动的“自动化发现工厂”。</li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- 第二篇：增长篇 -->
+        <div class="part-header" id="part2" style="margin-top: 28px;">
+          <h3 style="margin: 0;">第二篇：增长篇（GROWING）</h3>
+          <span class="part-pill pill-2">第 07–17 章 · 人口、周期、能源与超级丰裕</span>
+        </div>
+        <div class="part-summary">
+          <strong>本篇核心逻辑：</strong>全书宏观经济学含金量最高的部分。作者将 AI 放入人口老龄化、产业周期（J 形曲线与佩雷斯时滞）、资本开支与物理能源的硬约束中检验，论证世界为何会先经历分化与阵痛，最终跨入“超级丰裕”。
+        </div>
+
+        <details class="chapter" open>
+          <summary><span><span class="chapter-num">07</span>婴儿荒与老龄化</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>不可逆的人口逆风</strong>：全球主要经济体生育率普遍跌破更替水平，劳动年龄人口萎缩、赡养比攀升，若无外力干预，传统经济增长与养老财政将面临长期停滞。</li>
+              <li><strong>时代倒逼</strong>：机器替代人工并非单纯“抢饭碗”，在老龄化背景下，它更是维系社会运转与生活水准的刚性必需品。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">08</span>高效低廉的“超级劳工”</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>数字与物理双替代</strong>：软件智能体承接超过 99% 的常规及复杂脑力流程，人形机器人与自动化设备承接约 85% 的制造、物流、农业与护理等体力劳动。</li>
+              <li><strong>成本曲线崩溃</strong>：机器人无需休眠、边际复制成本持续走低，劳动力从稀缺高价要素转变为充沛廉价的资本品。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">09</span>永葆青春</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>AI 赋能长寿科学</strong>：结合基因编辑、细胞重编程、精准药物研发与衰老干预，人类不仅延长自然寿命，更关键的是大幅拉长“健康寿命”（Healthspan）。</li>
+              <li><strong>宏观红利</strong>：老年人不再被动消耗医疗资源，而是保持旺盛精力与消费能力，重新定义退休年龄与银发经济。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">10</span>创新的“J”形曲线</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>先抑后扬的生产率规律</strong>：重大通用技术（如蒸汽机、电力、互联网）在引入初期往往呈现“生产力悖论”——企业投入巨额资本，但因组织流程尚未重构，短期产出甚至略微下滑（J 形底部），随后才迎来陡峭的指数拉升。</li>
+              <li><strong>识别拐点</strong>：不能因为当下局部 ROI 尚未完全兑现，就误判整个技术革命的价值。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter" open>
+          <summary><span><span class="chapter-num">11</span>佩雷斯时滞（Perez Lag）</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>核心概念</strong>：援引技术经济学家卡萝塔·佩雷斯的周期理论，指出“技术成熟”与“社会全面普及”之间存在显著的时间滞后与系统惯性。</li>
+              <li><strong>现实成因</strong>：旧资产的使用寿命（如尚未报废的燃油车/旧设备）、既有法律监管、习惯路径依赖以及配套基建改造成本，都会延缓替换节奏。例如自动驾驶虽已落地，但马路上多数仍是人类驾驶汽车。</li>
+              <li><strong>穿透泡沫</strong>：资本市场往往在导入期过度狂热并伴随估值泡沫破裂，但股价震荡不会抹去底层基础设施与生产力进步——泡沫出清后往往迎来真正的“黄金展开期”。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">12</span>就业前景远瞻</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>回望凯恩斯预言</strong>：1930 年凯恩斯曾预言后人每周只需工作 15 小时，现实却是人类在消费欲望扩张与繁复协作中依然深夜回复邮件。</li>
+              <li><strong>人机新分工</strong>：随着 AI 接管标准化产出，就业市场不会瞬间归零，而是剧烈重构——常规白领与重复蓝领承压，而高创意、复杂判断、人际信任、体验设计、照护陪伴与统筹 AI 系统的角色价值凸显。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">13</span>史上最大规模投资潮</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>超级资本开支（CapEx）周期</strong>：要支撑全球 AI 与机器人普及，必须在算力芯片、数据中心、特高压与智能电网、新能源发电、自动化工厂及机器人量产等领域投入史无前例的资本。</li>
+              <li><strong>宏观拉动效应</strong>：这轮硬基建投资潮本身就会成为未来一二十年全球 GDP 增长与大宗商品需求的核心引擎。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">14</span>三个世界的分化</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>结构性大分化</strong>：技术红利不会均匀洒落。不同国家、产业与群体因能源禀赋、算力基建、制度弹性及拥抱 AI 的速度不同，将分化为不同梯队——领跑的“智能丰裕前沿”、艰难转型的“追赶过渡带”以及因缺乏基建或僵化体制而被边缘化的区域。</li>
+              <li><strong>地缘与竞争</strong>：未来国力竞争的核心不再仅是人口红利，而是“电力 + 算力 + 数据 + 人才密度”的综合生态。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter" open>
+          <summary><span><span class="chapter-num">15</span>迈向超级丰裕</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>范式大逆转</strong>：经济学诞生以来一直研究“如何分配稀缺资源”；当廉价能源、廉价智能与廉价机器劳工三者合流，信息、教育、医疗诊断、设计乃至大量实体制造的边际成本趋近于零，社会将迈向物质与服务极大丰富的“超级丰裕”。</li>
+              <li><strong>通缩式繁荣</strong>：技术驱动的良性成本下降将大幅提升普通人的实际购买力与生活品质。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">16</span>能源，根本动力源</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>算力的物理尽头</strong>：智能本质上是把电力转化为思维的过程，AI 扩张对电力密度和稳定性提出了极高要求。</li>
+              <li><strong>反转观点</strong>：作者提出极具洞察力的判断——<em>“人工智能不是能源难题，而是一种能源解决方案。”</em>AI 不仅赋能电网柔性调度、提升风光储消纳效率，更在加速下一代电池材料、小型模块化核电（SMR）与可控核聚变研发，从根本上解锁能源丰裕。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">17</span>气候的复杂真相</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>务实的技术主义视角</strong>：脱离单纯情绪化争论，强调应对气候变化不能依靠牺牲经济增长的“退化式节俭”，而必须依靠技术突破（清洁能源成本低于化石燃料、AI 精准气象模拟与碳管理技术），在发展与丰裕中解决问题。</li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- 第三篇：生活篇 -->
+        <div class="part-header" id="part3" style="margin-top: 28px;">
+          <h3 style="margin: 0;">第三篇：生活篇（LIVING）</h3>
+          <span class="part-pill pill-3">第 18–23 章 · 时空解放、健康进化与人机关系</span>
+        </div>
+        <div class="part-summary">
+          <strong>本篇核心逻辑：</strong>当机器承担了大部分谋生劳作，人类终于迎来“专注生活”的历史窗口。本篇描绘个体在居住流动、衰老体验、健康管理以及与 AI 情感边界上的深刻演变。
+        </div>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">18</span>超流动生活方式</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>解绑地理与工位</strong>：远程协作、自动驾驶旅居与全球数字基础设施，让人不再被迫终生锁定在单一高房价都市，数字游民与季节性跨区旅居将从小众走向普及。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">19</span>高龄慢生活</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>生命周期重构</strong>：随着百岁人生与健康延寿成为常态，传统的“20年读书—40年打工—15年养老”三段式人生被打破，高龄群体可以放慢节奏，体验多段职业、深度旅行、艺术创作与社区社交。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">20</span>精细化身心管理与进化</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>全天候私人健康管家</strong>：可穿戴传感器 + 基因组数据 + 个人 AI 健康模型，将医疗从“生病后被动治疗”彻底转向“实时监测、预测预防与个性化营养/睡眠/心理调优”。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">21</span>人工智能是一种工具</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>确立主体性边界</strong>：尽管 AI 表现得高度拟人，但从哲学与伦理角度，人类必须清醒认知 AI 本质上是服务于人类意图与福祉的工具系统，避免将价值判断与人生意义全盘让渡给算法。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">22</span>人类与人工智能的深度依恋</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>情感陪伴的新现实</strong>：具备极高共情表达、永不失联、绝对耐心的 AI 伴侣与数字分身，将在缓解老龄孤独与心理疏导方面发挥巨大作用，但也带来人际疏离与情感替代的社会心理学挑战。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">23</span>技术剔除苦难</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>文明的人本底色</strong>：回溯工业革命以来的长期趋势，技术进步最根本的价值在于减少饥饿、疾病、繁重体力损耗与信息不平等。AI 时代将把这一进程推向新高度，让人类把精力留给爱、审美、探索与自我实现。</li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- 第四篇：工作篇 -->
+        <div class="part-header" id="part4" style="margin-top: 28px;">
+          <h3 style="margin: 0;">第四篇：工作篇（WORKING）</h3>
+          <span class="part-pill pill-4">第 24–31 章 · 教育革命、元组织与货币演进</span>
+        </div>
+        <div class="part-summary">
+          <strong>本篇核心逻辑：</strong>工作不会彻底消失，但“工作的方式、学习的路径、公司的形态以及分配和结算机制”将被彻底重写——从庞大的科层制工业组织，演进为轻盈敏捷的生态化“意图经济”。
+        </div>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">24</span>低门槛高效率创业</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>超级个体与“一人独角兽”</strong>：过去创业需要庞大的研发、营销、法务与客服团队；如今一个人指挥一组专业 AI 智能体即可完成产品开发、全球多语种营销与客户交付，创业试错成本骤降。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter" open>
+          <summary><span><span class="chapter-num">25</span>魔法学习层</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>因材施教的终极形态</strong>：AI 为每个学习者构建一层全天候、交互式、自适应的“魔法学习层”——根据你的认知节奏、兴趣偏好实时拆解陌生领域、模拟苏格拉底式对话，让普通人也能快速跨越专业知识门槛。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">26</span>流动式终身学习</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>技能半衰期缩短</strong>：静态学位证书的含金量持续稀释，学习不再局限于校园阶段，而是无缝嵌入工作与生活的即时探索（Just-in-time Learning），提问能力、审美判断与跨界整合比死记硬背更重要。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">27</span>媒体创造物质</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>比特直接定义原子</strong>：借助生成式设计、数字孪生、3D 打印与柔性机器人产线，数字世界里的创意、提示词与仿真模型可以直接编译成实体产品，大幅压缩从“构想到实物”的供应链链路。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter" open>
+          <summary><span><span class="chapter-num">28</span>元组织与意图经济</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>意图经济（Intention Economy）</strong>：传统互联网是“注意力经济”，未来消费与生产将转向“意图经济”——人类只需清晰表达目标与偏好，个人 AI 代理便会自动在市场中比价、协商、调度资源并完成交付。</li>
+              <li><strong>元组织</strong>：超越单一实体公司的边界，围绕项目意图动态组合人类核心创意者与海量 AI 智能体网络。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">29</span>未来组织的生态化重塑</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>扁平化与去中间层</strong>：传统企业中大量负责信息上传下达、报表汇总与流程审批的中层管理职能将被 AI 吸收，组织形态向“核心战略层 + 生态合作网络 + 自动化执行底座”演化。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">30</span>财富分配新格局</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>资本回报超越劳动回报</strong>：当绝大多数产出由算力和机器创造，单纯依靠出卖时间换取工资的占比将下降。社会必须探索新的分配与保障机制（如算力/自动化税收、全民基础分红、普惠公共服务或更广泛的股权共享），以平衡效率与公平。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">31</span>智能货币</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>机器间的微支付与可编程结算</strong>：当数以亿计的 AI 智能体每天互相调用算力、购买数据、结算电费与服务费时，传统银行清算体系过于缓慢昂贵，可编程、低摩擦、支持高频微支付的数字“智能货币”将成为机器经济的血液。</li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- 第五篇：投资篇 -->
+        <div class="part-header" id="part5" style="margin-top: 28px;">
+          <h3 style="margin: 0;">第五篇：投资篇（INVESTING）</h3>
+          <span class="part-pill pill-5">第 32–36 章 · 非线性复利与财富配置策略</span>
+        </div>
+        <div class="part-summary">
+          <strong>本篇核心逻辑：</strong>从趋势洞察落回金融投资老本行。在劳动价值相对稀释的时代，拥有生产资料与核心资产成为普通人分享技术红利的关键路径；作者剖析了指数时代的估值逻辑、人性溢价与 AI 赋能投资的新范式。
+        </div>
+
+        <details class="chapter" open>
+          <summary><span><span class="chapter-num">32</span>指数时代的非线性增长</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>幂律分布主宰回报</strong>：在数字与 AI 基础设施领域，边际成本极低叠加网络效应，导致行业呈现强烈的幂律特征——少数掌握算力、数据闭环与生态入口的平台捕获绝大部分超额利润。</li>
+              <li><strong>穿越短期噪音</strong>：真正的机会不在追涨杀跌，而在识别跨越 10–25 年的长期结构性主线（AI 底座、能源基建、机器人、生命科学等）并保持耐心。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">33</span>不公平？不意外</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>正视马太效应</strong>：技术跃迁天然伴随财富和机会分布的不均衡。对投资者而言，抱怨“不公平”无济于事，关键是理解“赢家通吃”的底层机制，通过多元化配置与参与资本市场站在复利与生产力进步的一侧。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">34</span>激情与情感驱动的未来投资</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>丰裕时代的新稀缺品</strong>：当标准化工业品和基础脑力服务变得极度廉价，真正具备定价权和长期溢价的资产，将向<strong>不可复制的物理稀缺、人类独有的情感体验、文化 IP、顶级社群、艺术收藏与生活方式品牌</strong>迁移。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">35</span>人机交易的新逻辑</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>个人专属 AI 投顾</strong>：未来普通人也能借助 AI 实时监控全球宏观数据、财报、舆情与组合风险，克服人类固有的恐惧与贪婪（呼应作者经典《金融心理学》），将机构级的资产配置能力平权化。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="chapter">
+          <summary><span><span class="chapter-num">36</span>算法炼金术</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>量化与智能博弈升级</strong>：当市场上充斥着高频 AI 交易系统，纯信息差套利空间迅速收窄；最终能胜出的，是将强大算法工具与人类对长周期、制度变迁及人性博弈的深度洞见相结合的复合策略。</li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- 后记 -->
+        <h3 id="epilogue" style="margin-top: 28px;">后记：怪奇物语，道法自然</h3>
+        <details class="chapter" open>
+          <summary><span><span class="chapter-num">后记</span>怪奇物语，道法自然</span></summary>
+          <div class="chapter-body">
+            <ul>
+              <li><strong>演化哲学收束</strong>：今天看来如同“怪奇物语”的 2050 图景，若放进宇宙与生物演化的宏大尺度中看，不过是复杂系统从无机物→生命→人类智能→硅基与碳基共生智能的自然延续。顺应趋势、保持好奇与韧性，便能在剧变中找到安身立命之所。</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <!-- 四、核心概念词典 -->
+      <section class="card" id="glossary">
+        <h2>四、全书核心概念与模型速查表</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>核心概念</th>
+                <th>所属篇章</th>
+                <th>内涵解读</th>
+                <th>现实推演与启示</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>AI 相变（Phase Transition）</strong></td>
+                <td>全书总纲</td>
+                <td>量变积累触发质变，AI 从孤立软件工具跃升为电力级通用基础设施。</td>
+                <td>不能只把 AI 当营销噱头，需重构数据、算力、算法与业务底座。</td>
+              </tr>
+              <tr>
+                <td><strong>词元从“死”变“活”</strong></td>
+                <td>思考篇（05）</td>
+                <td>大模型输出从静态统计拼接升级为具备推理、记忆与行动闭环的智能体。</td>
+                <td>关注能自主调用工具并交付结果的 Agent，而非仅限聊天问答。</td>
+              </tr>
+              <tr>
+                <td><strong>创新的“J”形曲线</strong></td>
+                <td>增长篇（10）</td>
+                <td>通用技术引入初期因配套改造导致短期投入大、产出慢，跨过拐点后指数爆发。</td>
+                <td>避免在投入阵痛期过早否定技术红利，保留长期战略定力。</td>
+              </tr>
+              <tr>
+                <td><strong>佩雷斯时滞（Perez Lag）</strong></td>
+                <td>增长篇（11）</td>
+                <td>新技术成熟到社会旧系统、习惯与法规全面完成替换之间存在显著时间差。</td>
+                <td>区分“资本市场泡沫波动”与“底层生产力进步”，理解为何技术领先于日常体感。</td>
+              </tr>
+              <tr>
+                <td><strong>超级丰裕（Super-abundance）</strong></td>
+                <td>增长篇（15）</td>
+                <td>廉价能源 + 廉价智能 + 廉价机器劳工合流，推动基础物质与服务边际成本趋零。</td>
+                <td>稀缺性将从“常规产出”转向“能源/算力底座”与“人类独特体验/情感”。</td>
+              </tr>
+              <tr>
+                <td><strong>魔法学习层</strong></td>
+                <td>工作篇（25）</td>
+                <td>AI 为个体打造的个性化、全天候交互式导师系统，大幅压缩跨领域学习成本。</td>
+                <td>学历壁垒瓦解，主动提问与持续迭代的“流动学习力”成为核心竞争力。</td>
+              </tr>
+              <tr>
+                <td><strong>意图经济与元组织</strong></td>
+                <td>工作篇（28）</td>
+                <td>用户表达意图即可由 AI 代理协同交付；企业拆解为轻资产、生态化协作网络。</td>
+                <td>拥抱“超级个体”模式，从亲力亲为的执行者转向定义目标的指挥者。</td>
+              </tr>
+              <tr>
+                <td><strong>智能货币</strong></td>
+                <td>工作篇（31）</td>
+                <td>适配机器与 AI 代理之间自动化、高频微支付需求的可编程数字结算工具。</td>
+                <td>金融基础设施将不仅服务于人类，更要服务于庞大的硅基经济体。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 五、行动启示与批判性思考 -->
+      <section class="card" id="actions">
+        <h2>五、实践行动指南与批判性思考</h2>
+        <div class="action-grid">
+          <div class="action-box">
+            <h4>给个体与职场人</h4>
+            <ul>
+              <li><strong>重构能力护城河</strong>：主动剥离重复性信息处理，把精力投入 AI 难以替代的<strong>品味、创造力、复杂判断与真实人际信任</strong>。</li>
+              <li><strong>用好“魔法学习层”</strong>：把 AI 当作全天候私教与外脑，跨学科补齐短板，打造“一人即团队”的杠杆能力。</li>
+              <li><strong>投资健康寿命</strong>：把身体与心理管理视作百岁时代最底层的复利资产。</li>
+            </ul>
+          </div>
+          <div class="action-box">
+            <h4>给企业与创业者</h4>
+            <ul>
+              <li><strong>建立基础设施思维</strong>：将高质量垂直数据沉淀与 AI 工作流内嵌到核心生产环节，而非停留在表层尝鲜。</li>
+              <li><strong>顺应组织轻量化</strong>：减少纯传话与审批型中层冗余，构建“核心团队 + AI 智能体 + 生态伙伴”的敏捷结构。</li>
+              <li><strong>虚实融合落地</strong>：把数字智能与实体制造、能源、医疗、服务等真实场景深度绑定。</li>
+            </ul>
+          </div>
+          <div class="action-box">
+            <h4>给长期投资者</h4>
+            <ul>
+              <li><strong>锚定硬主线与“硬资产”</strong>：关注算力与能源底座（绿电、储能、先进核电）、具身智能、生命科学以及具备不可复制情感/文化稀缺性的资产。</li>
+              <li><strong>敬畏佩雷斯时滞</strong>：警惕导入期的估值过热，在资本泡沫出清后坚定布局真正穿越周期的底层赢家。</li>
+              <li><strong>人机协同决策</strong>：用 AI 辅助跟踪数据与纪律化风控，克服人性情绪弱点。</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>辩证阅读：本书的盲点与需要保持清醒之处</h3>
+        <ul style="padding-left: 20px; color: var(--text-muted); font-size: 0.93rem;">
+          <li><strong>技术乐观主义倾向</strong>：特维德偏向用历史长周期视角强调技术最终带来的丰裕与光明面，对转型期可能持续 10–15 年的结构性失业阵痛、社会撕裂与地缘摩擦着墨相对克制。</li>
+          <li><strong>制度与分配滞后于技术</strong>：迈向“超级丰裕”在技术上完全可能，但丰裕的成果如何公平分配（第 30 章）取决于极度复杂的政治博弈与制度设计，现实进程往往比技术曲线曲折得多。</li>
+          <li><strong>时间表的非线性不确定性</strong>：部分 AI 能力（如编程、翻译、个人投研辅助）的落地速度甚至快于书中的 2050 预测，但涉及物理世界改造与法律监管的领域（如医疗、完全自动驾驶、核聚变）则可能比预期更受制于“佩雷斯时滞”。</li>
+        </ul>
+      </section>
+
+      <div class="footer-note">
+        读书笔记整理自《超级趋势：机器工作，人类生活》（[丹] 拉斯·特维德 著，苏京春 译，中信出版集团 2026 年版）
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // 1. 阅读进度条
+    const progressBar = document.getElementById("progress-bar");
+    window.addEventListener("scroll", () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      progressBar.style.width = Math.min(100, Math.max(0, percent)) + "%";
+    });
+
+    // 2. 深色/浅色主题切换
+    const themeBtn = document.getElementById("theme-btn");
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+      themeBtn.textContent = isDark ? "切换深色模式" : "切换浅色模式";
+    });
+
+    // 3. 全部展开/收起章节
+    const toggleAllBtn = document.getElementById("toggle-all-btn");
+    let allExpanded = false;
+    toggleAllBtn.addEventListener("click", () => {
+      allExpanded = !allExpanded;
+      document.querySelectorAll("details.chapter").forEach((el) => {
+        el.open = allExpanded;
+      });
+      toggleAllBtn.textContent = allExpanded ? "收起全部章节" : "展开全部章节";
+    });
+
+    // 4. 目录滚动高亮
+    const tocLinks = document.querySelectorAll(".toc-list a");
+    const sections = Array.from(tocLinks)
+      .map((a) => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+
+    window.addEventListener("scroll", () => {
+      let currentId = "";
+      sections.forEach((sec) => {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top <= 120) {
+          currentId = sec.id;
+        }
+      });
+      tocLinks.forEach((link) => {
+        link.classList.toggle("active", link.getAttribute("href") === "#" + currentId);
+      });
+    });
+  </script>
+</body>
+</html>
