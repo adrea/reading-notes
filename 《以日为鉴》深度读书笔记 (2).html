@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-font="normal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>《以日为鉴：衰退时代生存指南》深度读书笔记（重构版）</title>
+  <style>
+    /* ==========================================================================
+       1. 设计变量与多主题配置 (Design Tokens & Themes)
+       ========================================================================== */
+    :root {
+      /* 默认：纸张浅色 (Light / Paper) */
+      --bg-page: #FAF8F5;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3EFE9;
+      --bg-toolbar: rgba(250, 248, 245, 0.92);
+      --text-main: #1F2421;
+      --text-muted: #5A625E;
+      --text-light: #7C8480;
+      --accent-primary: #B84A39;      /* 朱砂/陶土红 */
+      --accent-primary-soft: rgba(184, 74, 57, 0.10);
+      --accent-secondary: #2F5D62;    /* 青黛/深青 */
+      --accent-secondary-soft: rgba(47, 93, 98, 0.10);
+      --note-bg: #F4F8F7;             /* 个人批注微底色 */
+      --note-border: #2F5D62;
+      --border-color: #E6E1D8;
+      --shadow-sm: 0 2px 8px rgba(31, 36, 33, 0.04);
+      --shadow-md: 0 6px 20px rgba(31, 36, 33, 0.06);
+
+      /* 字体栈 */
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: "Songti SC", "Noto Serif SC", "STSong", "Source Han Serif SC", Georgia, serif;
+
+      /* 基础字号 */
+      --base-size: 16px;
+      --line-height: 1.8;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    /* 护眼暖黄 (Sepia) */
+    [data-theme="sepia"] {
+      --bg-page: #F4ECD8;
+      --bg-card: #FBF6E9;
+      --bg-subtle: #EAE0C8;
+      --bg-toolbar: rgba(244, 236, 216, 0.94);
+      --text-main: #3A3226;
+      --text-muted: #6A5D4B;
+      --text-light: #8A7B66;
+      --accent-primary: #A63D2E;
+      --accent-primary-soft: rgba(166, 61, 46, 0.12);
+      --accent-secondary: #2B5459;
+      --accent-secondary-soft: rgba(43, 84, 89, 0.12);
+      --note-bg: #EFE8D5;
+      --note-border: #2B5459;
+      --border-color: #DFD3B8;
+      --shadow-sm: 0 2px 8px rgba(58, 50, 38, 0.05);
+      --shadow-md: 0 6px 20px rgba(58, 50, 38, 0.08);
+    }
+
+    /* 夜间深色 (Dark) */
+    [data-theme="dark"] {
+      --bg-page: #161918;
+      --bg-card: #1E2220;
+      --bg-subtle: #262B29;
+      --bg-toolbar: rgba(22, 25, 24, 0.92);
+      --text-main: #E6E8E6;
+      --text-muted: #A4ACA8;
+      --text-light: #7A837E;
+      --accent-primary: #E07260;
+      --accent-primary-soft: rgba(224, 114, 96, 0.16);
+      --accent-secondary: #68A8AF;
+      --accent-secondary-soft: rgba(104, 168, 175, 0.16);
+      --note-bg: #1B2526;
+      --note-border: #68A8AF;
+      --border-color: #2E3431;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    /* 偏大字号模式 */
+    [data-font="large"] {
+      --base-size: 18px;
+      --line-height: 1.9;
+    }
+
+    /* ==========================================================================
+       2. 基础重置与排版 (Base & Typography)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: var(--base-size);
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: var(--line-height);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .serif {
+      font-family: var(--font-serif);
+      color: var(--text-main);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    strong {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ==========================================================================
+       3. 顶部阅读进度条与工具栏 (Progress Bar & Toolbar)
+       ========================================================================== */
+    .progress-bar-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: transparent;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-secondary), var(--accent-primary));
+      transition: width 0.08s linear;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--bg-toolbar);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.65rem 1.25rem;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .toolbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .toolbar-brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      display: inline-block;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .control-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .btn-tool {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-tool:hover {
+      color: var(--text-main);
+    }
+
+    .btn-tool.active {
+      background: var(--bg-card);
+      color: var(--accent-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-action {
+      appearance: none;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn-action:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .mobile-toc-toggle {
+      display: none;
+    }
+
+    /* ==========================================================================
+       4. 主体布局与侧边目录 (Layout & Sticky TOC)
+       ========================================================================== */
+    .layout-container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4.5rem;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    .toc-sidebar {
+      position: sticky;
+      top: 5.2rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-light);
+      margin-bottom: 0.85rem;
+      padding-left: 0.65rem;
+      font-weight: 600;
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .toc-link {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 0.42rem 0.65rem;
+      border-radius: var(--radius-sm);
+      border-left: 2px solid transparent;
+      transition: all 0.2s ease;
+      line-height: 1.4;
+    }
+
+    .toc-link:hover {
+      color: var(--text-main);
+      background: var(--bg-subtle);
+    }
+
+    .toc-link.active {
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      border-left-color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .toc-sublist {
+      list-style: none;
+      margin-top: 0.2rem;
+      padding-left: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .toc-sublist .toc-link {
+      font-size: 0.8rem;
+      padding: 0.3rem 0.6rem;
+    }
+
+    /* ==========================================================================
+       5. 头部 Hero 区域 (Hero Section)
+       ========================================================================== */
+    .main-content {
+      min-width: 0;
+    }
+
+    .hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 2.25rem;
+      margin-bottom: 2.25rem;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-title {
+      font-size: clamp(1.65rem, 3.2vw, 2.25rem);
+      line-height: 1.3;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px dashed var(--border-color);
+    }
+
+    .hero-callout {
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--accent-secondary);
+      padding: 1rem 1.25rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       6. 通用章节样式 (Sections)
+       ========================================================================== */
+    .section {
+      margin-bottom: 2.75rem;
+      scroll-margin-top: 5.2rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 4px;
+      height: 1.15em;
+      background: var(--accent-primary);
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.5rem 1.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card p + p {
+      margin-top: 0.85rem;
+    }
+
+    /* ==========================================================================
+       7. 三阶段因果传导图 (3-Stage Causal Flow)
+       ========================================================================== */
+    .flow-diagram {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.15rem;
+      margin: 0.25rem 0 1.5rem;
+    }
+
+    .flow-step {
+      position: relative;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 1rem 0.9rem;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .flow-step:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-primary);
+    }
+
+    .flow-step-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.25rem;
+    }
+
+    .flow-step-title {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.2rem;
+    }
+
+    .flow-step-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .flow-step:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -0.95rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent-primary);
+      font-weight: 700;
+      font-size: 1.1rem;
+      z-index: 2;
+    }
+
+    /* ==========================================================================
+       8. 列表要点与专属「我的批注」卡片 (Points & Personal Annotations)
+       ========================================================================== */
+    .point-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1.05rem;
+    }
+
+    .point-item {
+      padding-left: 1rem;
+      border-left: 2px solid var(--border-color);
+    }
+
+    .point-title {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      margin-bottom: 0.3rem;
+    }
+
+    .point-desc {
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+
+    .annotation-box {
+      margin-top: 1.35rem;
+      background: var(--note-bg);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--note-border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.4rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .annotation-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px dashed var(--border-color);
+    }
+
+    .annotation-title {
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--accent-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .annotation-tags {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .annotation-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent-secondary);
+      background: var(--accent-secondary-soft);
+      padding: 0.16rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .annotation-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .annotation-list li {
+      font-size: 0.92rem;
+      color: var(--text-main);
+      position: relative;
+      padding-left: 1.1rem;
+    }
+
+    .annotation-list li::before {
+      content: "▪";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--accent-secondary);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       9. 结构化对比表与双栏样本卡片 (Table & Dual-Column Cards)
+       ========================================================================== */
+    .table-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 0.9rem;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      padding: 1rem 1.15rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: top;
+    }
+
+    .summary-table thead th {
+      background: var(--bg-subtle);
+      font-family: var(--font-serif);
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .summary-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .summary-table tbody tr:hover {
+      background: var(--bg-subtle);
+    }
+
+    .illusion-pill {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      padding: 0.24rem 0.6rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .dual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .sample-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.4rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .sample-badge {
+      align-self: flex-start;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--accent-secondary);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .sample-badge.is-outward {
+      background: var(--accent-primary);
+    }
+
+    .sample-title {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .sample-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .sample-list li {
+      font-size: 0.92rem;
+      color: var(--text-main);
+      padding-left: 0.85rem;
+      border-left: 2px solid var(--border-color);
+    }
+
+    /* ==========================================================================
+       10. 交互式个人周期体检表 (Interactive Checklist)
+       ========================================================================== */
+    .checklist-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.5rem 1.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .checklist-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    .checklist-counter {
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .checklist-counter span {
+      color: var(--accent-primary);
+    }
+
+    .checklist-progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .checklist-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-secondary), var(--accent-primary));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .checklist-group + .checklist-group {
+      margin-top: 1.45rem;
+    }
+
+    .checklist-group-title {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--accent-secondary);
+      margin-bottom: 0.7rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px dashed var(--border-color);
+    }
+
+    .checklist-items {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.8rem 0.95rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .check-item:hover {
+      border-color: var(--accent-secondary);
+    }
+
+    .check-item.is-checked {
+      background: var(--note-bg);
+      border-color: var(--accent-secondary);
+    }
+
+    .check-item.is-checked .check-text {
+      color: var(--text-muted);
+    }
+
+    .check-input {
+      appearance: none;
+      -webkit-appearance: none;
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      margin-top: 0.2rem;
+      border: 2px solid var(--text-light);
+      border-radius: 4px;
+      background: var(--bg-card);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.18s ease;
+    }
+
+    .check-input:checked {
+      background: var(--accent-secondary);
+      border-color: var(--accent-secondary);
+    }
+
+    .check-input:checked::after {
+      content: "✓";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .check-text {
+      font-size: 0.92rem;
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+
+    .footer-note {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .footer-quote {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       12. 移动端响应式适配 (Responsive Design)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .layout-container {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        padding-top: 1.25rem;
+      }
+
+      .mobile-toc-toggle {
+        display: inline-flex;
+      }
+
+      .toc-sidebar {
+        position: static;
+        display: none;
+        margin-bottom: 0.5rem;
+      }
+
+      .toc-sidebar.is-open {
+        display: block;
+      }
+
+      .hero {
+        padding: 1.75rem 1.35rem;
+      }
+
+      .dual-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .toolbar {
+        padding: 0.55rem 0.9rem;
+      }
+
+      .toolbar-brand {
+        font-size: 0.88rem;
+      }
+
+      .flow-diagram {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .flow-step:not(:last-child)::after {
+        content: "↓";
+        right: 50%;
+        top: auto;
+        bottom: -1.05rem;
+        transform: translateX(50%);
+      }
+
+      .card,
+      .checklist-card,
+      .sample-card {
+        padding: 1.2rem 1.15rem;
+      }
+
+      .annotation-box {
+        padding: 1.05rem 1.1rem;
+      }
+    }
+
+    /* ==========================================================================
+       13. 打印与导出 PDF 专属样式 (Print Styles)
+       ========================================================================== */
+    @media print {
+      @page {
+        size: A4;
+        margin: 16mm 14mm;
+      }
+
+      html, body {
+        background: #FFFFFF !important;
+        color: #111111 !important;
+        font-size: 11pt !important;
+        line-height: 1.65 !important;
+      }
+
+      .progress-bar-container,
+      .toolbar,
+      .toc-sidebar,
+      #resetChecklistBtn {
+        display: none !important;
+      }
+
+      .layout-container {
+        display: block !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+
+      .hero,
+      .card,
+      .annotation-box,
+      .table-wrapper,
+      .sample-card,
+      .checklist-card {
+        background: #FFFFFF !important;
+        box-shadow: none !important;
+        border-color: #CCCCCC !important;
+        break-inside: avoid;
+      }
+
+      .check-input {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .summary-table {
+        min-width: 0 !important;
+        font-size: 9.5pt !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部阅读进度条 -->
+  <div class="progress-bar-container" aria-hidden="true">
+    <div class="progress-bar" id="readingProgress"></div>
+  </div>
+
+  <!-- 顶部悬浮工具栏 -->
+  <header class="toolbar">
+    <div class="toolbar-inner">
+      <div class="toolbar-brand">
+        <span class="toolbar-brand-dot"></span>
+        <span>《以日为鉴》读书笔记</span>
+      </div>
+
+      <div class="toolbar-controls">
+        <!-- 移动端目录按钮 -->
+        <button type="button" class="btn-action mobile-toc-toggle" id="mobileTocBtn" aria-expanded="false">
+          目录导航
+        </button>
+
+        <!-- 主题切换 -->
+        <div class="control-group" role="group" aria-label="主题切换">
+          <button type="button" class="btn-tool active" data-set-theme="light">纸张浅色</button>
+          <button type="button" class="btn-tool" data-set-theme="sepia">护眼暖黄</button>
+          <button type="button" class="btn-tool" data-set-theme="dark">夜间深色</button>
+        </div>
+
+        <!-- 字号切换 -->
+        <div class="control-group" role="group" aria-label="字号切换">
+          <button type="button" class="btn-tool active" data-set-font="normal">标准</button>
+          <button type="button" class="btn-tool" data-set-font="large">偏大</button>
+        </div>
+
+        <!-- 打印/导出 PDF -->
+        <button type="button" class="btn-action" id="printBtn" title="打印或另存为 PDF">
+          打印 / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主体内容区 -->
+  <div class="layout-container">
+    <!-- 左侧粘性目录 -->
+    <aside class="toc-sidebar" id="tocSidebar" aria-label="文章目录">
+      <div class="toc-title">目录导航</div>
+      <nav>
+        <ul class="toc-list">
+          <li><a href="#sec-hero" class="toc-link active">卷首：核心命题</a></li>
+          <li><a href="#sec-macro" class="toc-link">一、宏观传导链</a></li>
+          <li><a href="#sec-micro" class="toc-link">二、微观三重绞杀</a></li>
+          <li><a href="#sec-samples" class="toc-link">三、存量破局样本</a></li>
+          <li><a href="#sec-checklist" class="toc-link">四、个人周期体检表</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- 右侧文章主体 -->
+    <main class="main-content">
+
+      <!-- 卷首：核心命题 -->
+      <section class="hero" id="sec-hero">
+        <span class="hero-tag">重构版 · 思维资产模式</span>
+        <h1 class="hero-title">《以日为鉴：衰退时代生存指南》</h1>
+        <p class="hero-subtitle">作者：分析师Boden（2025年出版）｜3 句话读懂全书核心命题</p>
+        <div class="hero-callout">
+          <p>这本书剥离了宏观经济学的抽象术语，以普通人的微观视角复盘了日本从“增量社会”跌入“存量社会”的30年。</p>
+          <p style="margin-top: 0.55rem;"><strong>核心论点</strong>：宏观周期的转向不会凭空消失，而是会通过<strong>“政策延命 → 企业收缩 → 财政紧缩”</strong>的传导链，精准演变为普通人的就业冰河、学历贬值与体制内祛魅。</p>
+          <p style="margin-top: 0.55rem;"><strong>价值定位</strong>：读懂日本的昨天，本质上是拿到一份“存量时代的错题本”，帮我们在周期下行时避免用增量时代的惯性做决策。</p>
+        </div>
+      </section>
+
+      <!-- 一、宏观传导链 -->
+      <section class="section" id="sec-macro">
+        <div class="section-header">
+          <h2 class="section-title">一、宏观传导链：一场“温水煮青蛙”的出清延迟</h2>
+        </div>
+
+        <div class="card">
+          <!-- 三阶段因果传导流程图 -->
+          <div class="flow-diagram" aria-label="宏观因果传导流程图">
+            <div class="flow-step">
+              <div class="flow-step-num">Step 01</div>
+              <div class="flow-step-title">认知滞后</div>
+              <div class="flow-step-sub">短暂调整幻觉</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-step-num">Step 02</div>
+              <div class="flow-step-title">政策延命</div>
+              <div class="flow-step-sub">护送船队与僵尸企业</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-step-num">Step 03</div>
+              <div class="flow-step-title">代际转嫁</div>
+              <div class="flow-step-sub">保老弃新与返乡终局</div>
+            </div>
+          </div>
+
+          <ul class="point-list">
+            <li class="point-item">
+              <div class="point-title">1. 认知滞后（短暂调整幻觉）</div>
+              <p class="point-desc">1989年泡沫破裂初期，全社会沉浸在惯性自信中，把趋势性反转误判为“技术性回调”，导致企业继续扩产、民众借贷抄底，全部套在半山腰。</p>
+            </li>
+            <li class="point-item">
+              <div class="point-title">2. 政策延命（护送船队与僵尸企业）</div>
+              <p class="point-desc">政府与银行通过不断展期为亏损企业输血，短期将失业率压在 <strong>5% 以下</strong>，却制造了大量吞噬资源的<strong>僵尸企业</strong>，直接拖垮创新动能，错失互联网红利。</p>
+            </li>
+            <li class="point-item">
+              <div class="point-title">3. 代际转嫁（保老弃新与返乡终局）</div>
+              <p class="point-desc">面对“雇佣、设备、债务”三大过剩，为防背负30年房贷的中年员工断供引爆银行，企业保老员工砍校招；大基建退潮后，返乡青年最终被迫回流大城市。</p>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 专属批注卡片 -->
+        <aside class="annotation-box">
+          <div class="annotation-header">
+            <div class="annotation-title">💡 我的批注：批判性对话与边界</div>
+            <div class="annotation-tags">
+              <span class="annotation-tag">批判性思考</span>
+              <span class="annotation-tag">横向连接</span>
+            </div>
+          </div>
+          <ul class="annotation-list">
+            <li><strong>对作者归因的质疑</strong>：作者将失落归咎于“护送船队模式”延缓出清，但存在现实边界——若任由银行和企业瞬间休克（如1929年大萧条），当时的社会稳定和政治结构能否承受？“温水煮青蛙”往往是现实政治下的次优妥协。</li>
+            <li><strong>横向连接《逃不开的经济周期》</strong>：完美印证拉斯·特维德提到的地产周期（库兹涅茨周期）与债务通缩叠加——私人部门陷入“资产负债表衰退”，目标从“利润最大化”变为“负债最小化”，传统降息放水（货币政策）彻底失灵。</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- 二、微观三重绞杀 -->
+      <section class="section" id="sec-micro">
+        <div class="section-header">
+          <h2 class="section-title">二、微观三重绞杀：存量时代普通人的“错题本”</h2>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>幻觉类型</th>
+                <th>日本的历史剧本</th>
+                <th>底层驱动机制</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="illusion-pill">学历增值幻觉</span></td>
+                <td>1992年“研究院倍增计划”硕博扩招 + 2005年大学法人化学费暴涨 → 催生大批<strong>“高学历贫穷”</strong>，读研率跌至约 <strong>11%</strong>。</td>
+                <td>高端白领岗位不足时，扩招只是把就业压力后移，教育从“投资品”沦为“高成本消费品”。</td>
+              </tr>
+              <tr>
+                <td><span class="illusion-pill">体制免疫幻觉</span></td>
+                <td>90年代40万亿大基建撑起公务员高薪，1998年财政见顶后先砍外包/临时工，再削减正式编制薪资（降幅超 <strong>40%</strong>），精简后陷入“人少活多”过劳循环。</td>
+                <td>体制内待遇本质上锚定<strong>地方财政盈余</strong>与<strong>宏观税基</strong>，并非独立于周期的孤岛。</td>
+              </tr>
+              <tr>
+                <td><span class="illusion-pill">人口惯性幻觉</span></td>
+                <td>80年代误判第三次婴儿潮大肆扩招教师，遭遇少子化断崖；1996年推行一年一签半薪的临时教师制，2003年取消国家公务员身份，从“圣职”沦为“黑色职业”。</td>
+                <td><strong>人口结构是最慢但最不可逆的变量</strong>，依赖人口红利的行业在拐点后必然经历漫长出清。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 专属批注卡片 -->
+        <aside class="annotation-box">
+          <div class="annotation-header">
+            <div class="annotation-title">💡 我的批注：当下视角与新变量</div>
+            <div class="annotation-tags">
+              <span class="annotation-tag">AI 变量</span>
+              <span class="annotation-tag">横向连接</span>
+            </div>
+          </div>
+          <ul class="annotation-list">
+            <li><strong>“AI 变量”对历史剧本的改写</strong>：日本90年代就业冰河发生在互联网前夜，白领萎缩源于总需求不足；今天面临日本当年没有的超级变量——<strong>AI 自动化与智能体（Agent）</strong>。AI 一方面更剧烈地替代初级白领与重复脑力劳动，另一方面赋予掌握 AI 工程化能力的小团队或超级个体前所未有的杠杆。</li>
+            <li><strong>横向连接《超级趋势》</strong>：老龄化、少子化与 AI 技术革命一样，属于不可逆的“超级趋势”。逆着超级趋势做选择（如少子化下重仓传统教培、存量期借债加杠杆），大概率会被周期碾压。</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- 三、存量破局样本 -->
+      <section class="section" id="sec-samples">
+        <div class="section-header">
+          <h2 class="section-title">三、存量破局样本：向内阵痛重构，向外寻找增量</h2>
+        </div>
+
+        <div class="dual-grid">
+          <article class="sample-card">
+            <span class="sample-badge">对内重构</span>
+            <h3 class="sample-title">医疗体系的“控费 → 阵痛 → 分层”</h3>
+            <ul class="sample-list">
+              <li><strong>手段</strong>：梯次降价、仿制药替代、按病种定额支付（DPC）。</li>
+              <li><strong>阵痛</strong>：药企利润率从 15% 跌破 4%、研发停滞；就医体验下降引发医患对立（纠纷5年激增10倍），催生“防御性医疗”。</li>
+              <li><strong>破局</strong>：分层定价（首创新药高溢价，严打低质仿制药）+ 巨头兼并重组（武田、第一三共等），兼顾普惠底线与产业竞争力。</li>
+            </ul>
+          </article>
+
+          <article class="sample-card">
+            <span class="sample-badge is-outward">向外破局</span>
+            <h3 class="sample-title">从“卖产品”到“全产业链抱团出海”</h3>
+            <ul class="sample-list">
+              <li><strong>路径</strong>：国内彻底内卷后，头部企业通过<strong>“地产地消”</strong>（当地生产、当地销售），带着核心供应商、综合商社与金融机构抱团出海。</li>
+              <li><strong>结果</strong>：在海外再造一个“日本经济”，头部企业大多在 <strong>10 年内</strong> 恢复泡沫前盈利水平。</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- 专属批注卡片 -->
+        <aside class="annotation-box">
+          <div class="annotation-header">
+            <div class="annotation-title">💡 我的批注：可复用的商业 / 行业迁移逻辑</div>
+            <div class="annotation-tags">
+              <span class="annotation-tag">迁移逻辑</span>
+              <span class="annotation-tag">个体出海</span>
+            </div>
+          </div>
+          <ul class="annotation-list">
+            <li>日本医药业的演变规律适用于所有陷入价格战的行业：<strong>低端同质化产能必然被极致控费出清，只有具备技术壁垒的“首创/头部”才能拿到溢价。</strong></li>
+            <li>对技术从业者或小团队而言，“出海”不再是大企业专利——借助软件、AI 工具或全球化平台赚取跨区域、跨币种的增量收益，是普通人跳出本地存量内卷的最短路径之一。</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- 四、可复用思维资产：个人周期体检表 -->
+      <section class="section" id="sec-checklist">
+        <div class="section-header">
+          <h2 class="section-title">四、可复用思维资产：个人周期体检表</h2>
+        </div>
+
+        <div class="checklist-card">
+          <div class="checklist-status-bar">
+            <div class="checklist-counter">自检进度：已核对 <span id="checkedCount">0</span> / 7 项</div>
+            <button type="button" class="btn-action" id="resetChecklistBtn">重置体检表</button>
+          </div>
+          <div class="checklist-progress-track" aria-hidden="true">
+            <div class="checklist-progress-fill" id="checklistProgressFill"></div>
+          </div>
+
+          <div class="checklist-group">
+            <h3 class="checklist-group-title">财务与大额资产决策（防杠杆反噬）</h3>
+            <ul class="checklist-items">
+              <li>
+                <label class="check-item">
+                  <input type="checkbox" class="check-input" data-check-id="chk-1">
+                  <span class="check-text"><strong>1. 现金流安全垫</strong>：家庭流动资金是否足以覆盖 12～18 个月的刚性生活与还贷支出？</span>
+                </label>
+              </li>
+              <li>
+                <label class="check-item">
+                  <input type="checkbox" class="check-input" data-check-id="chk-2">
+                  <span class="check-text"><strong>2. 资产属性甄别</strong>：面对房产等大额开支时，是在为“真实居住/实用功能”买单，还是在赌“未来升值”并背上高额杠杆？</span>
+                </label>
+              </li>
+              <li>
+                <label class="check-item">
+                  <input type="checkbox" class="check-input" data-check-id="chk-3">
+                  <span class="check-text"><strong>3. 负债压力测试</strong>：如果未来 2 年家庭主收入下降 30%，当前的负债结构是否会引发流动性危机？</span>
+                </label>
+              </li>
+            </ul>
+          </div>
+
+          <div class="checklist-group">
+            <h3 class="checklist-group-title">职业与技能护城河（防“冰河世代”陷阱）</h3>
+            <ul class="checklist-items">
+              <li>
+                <label class="check-item">
+                  <input type="checkbox" class="check-input" data-check-id="chk-4">
+                  <span class="check-text"><strong>4. 去平台化测试</strong>：如果明天离开现在的公司/体制，核心技能能否在市场上直接变现，还是高度依赖原平台资源与头衔？</span>
+                </label>
+              </li>
+              <li>
+                <label class="check-item">
+                  <input type="checkbox" class="check-input" data-check-id="chk-5">
+                  <span class="check-text"><strong>5. 技术杠杆评估</strong>：当前日常工作是正在被 AI 替代的“流程执行层”，还是在用 AI 放大产出的“架构/决策/工程落地层”？</span>
+                </label>
+              </li>
+              <li>
+                <label class="check-item">
+                  <input type="checkbox" class="check-input" data-check-id="chk-6">
+                  <span class="check-text"><strong>6. 行业周期定位</strong>：所在细分赛道是依附于人口/基建存量，还是顺应了 AI 提效、出海增量、银发/服务业升级？</span>
+                </label>
+              </li>
+            </ul>
+          </div>
+
+          <div class="checklist-group">
+            <h3 class="checklist-group-title">教育与时间投入（防“高学历贫穷”）</h3>
+            <ul class="checklist-items">
+              <li>
+                <label class="check-item">
+                  <input type="checkbox" class="check-input" data-check-id="chk-7">
+                  <span class="check-text"><strong>7. ROI 审计</strong>：准备考证、考研或投入大量时间学习新技能前，是否算清了“机会成本 + 资金成本”与“市场真实回报”的账？是否只是逃避不确定性？</span>
+                </label>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer-note">
+        <p class="footer-quote">周期是“命”，应对策略是“运”；看清潮水退去的规律，才能在存量时代守住自己的岸。</p>
+        <p>整理自《以日为鉴：衰退时代生存指南》（分析师Boden，2025）· 重构版 · 思维资产模式</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- 原生交互脚本 -->
+  <script>
+    (function () {
+      const root = document.documentElement;
+
+      /* 1. 顶部阅读进度条 */
+      const progressBar = document.getElementById('readingProgress');
+      function updateProgress() {
+        const scrollTop = window.scrollY || root.scrollTop;
+        const docHeight = root.scrollHeight - root.clientHeight;
+        const percent = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+        progressBar.style.width = percent + '%';
+      }
+
+      /* 2. 主题切换 (支持本地记忆) */
+      const themeButtons = document.querySelectorAll('[data-set-theme]');
+      function applyTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        themeButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.setTheme === theme);
+        });
+        try {
+          localStorage.setItem('note_theme', theme);
+        } catch (e) {}
+      }
+
+      themeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme));
+      });
+
+      /* 3. 字号切换 (支持本地记忆) */
+      const fontButtons = document.querySelectorAll('[data-set-font]');
+      function applyFont(size) {
+        root.setAttribute('data-font', size);
+        fontButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.setFont === size);
+        });
+        try {
+          localStorage.setItem('note_font', size);
+        } catch (e) {}
+      }
+
+      fontButtons.forEach((btn) => {
+        btn.addEventListener('click', () => applyFont(btn.dataset.setFont));
+      });
+      /* 6. 交互式个人周期体检表 (支持本地持久化与重置) */
+      const checkInputs = document.querySelectorAll('.check-input');
+      const checkedCountEl = document.getElementById('checkedCount');
+      const checklistFillEl = document.getElementById('checklistProgressFill');
+      const resetChecklistBtn = document.getElementById('resetChecklistBtn');
+      const CHECKLIST_STORAGE_KEY = 'note_japan_checklist_v2';
+
+      function syncChecklistUI() {
+        const total = checkInputs.length;
+        let checked = 0;
+        const checkedIds = [];
+
+        checkInputs.forEach((input) => {
+          const itemLabel = input.closest('.check-item');
+          if (input.checked) {
+            checked++;
+            checkedIds.push(input.dataset.checkId);
+          }
+          if (itemLabel) {
+            itemLabel.classList.toggle('is-checked', input.checked);
+          }
+        });
+
+        if (checkedCountEl) checkedCountEl.textContent = String(checked);
+        if (checklistFillEl) {
+          const percent = total > 0 ? (checked / total) * 100 : 0;
+          checklistFillEl.style.width = percent + '%';
+        }
+
+        try {
+          localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(checkedIds));
+        } catch (e) {}
+      }
+
+      /* 恢复上次勾选状态 */
+      try {
+        const savedChecks = JSON.parse(localStorage.getItem(CHECKLIST_STORAGE_KEY) || '[]');
+        if (Array.isArray(savedChecks)) {
+          checkInputs.forEach((input) => {
+            if (savedChecks.includes(input.dataset.checkId)) {
+              input.checked = true;
+            }
+          });
+        }
+      } catch (e) {}
+
+      checkInputs.forEach((input) => {
+        input.addEventListener('change', syncChecklistUI);
+      });
+
+      if (resetChecklistBtn) {
+        resetChecklistBtn.addEventListener('click', () => {
+          checkInputs.forEach((input) => {
+            input.checked = false;
+          });
+          syncChecklistUI();
+        });
+      }
+
+      syncChecklistUI();
+
+      /* 7. 目录滚动高亮 (Scroll-Spy) */
+      const tocLinks = document.querySelectorAll('.toc-link');
+      const trackedIds = Array.from(tocLinks)
+        .map((link) => link.getAttribute('href').replace('#', ''))
+        .filter(Boolean);
+      const trackedElements = trackedIds
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+
+      function updateActiveToc() {
+        const scrollPos = window.scrollY + 120;
+        let currentId = trackedIds[0];
+
+        for (let i = 0; i < trackedElements.length; i++) {
+          const el = trackedElements[i];
+          if (el.offsetTop <= scrollPos) {
+            currentId = el.id;
+          }
+        }
+
+        tocLinks.forEach((link) => {
+          const isMatch = link.getAttribute('href') === '#' + currentId;
+          link.classList.toggle('active', isMatch);
+        });
+      }
+
+      /* 移动端点击目录项后自动收起抽屉 */
+      tocLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          if (window.innerWidth <= 960 && tocSidebar.classList.contains('is-open')) {
+            tocSidebar.classList.remove('is-open');
+            mobileTocBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      });
+
+      /* 绑定滚动事件 */
+      window.addEventListener('scroll', () => {
+        updateProgress();
+        updateActiveToc();
+      }, { passive: true });
+
+      window.addEventListener('load', () => {
+        updateProgress();
+        updateActiveToc();
+      });
+    })();
+  </script>
+</body>
+</html>
